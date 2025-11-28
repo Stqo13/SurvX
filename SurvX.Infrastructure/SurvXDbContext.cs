@@ -1,34 +1,38 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SurvX.Infrastructure.Models;
+using SurvX.Infrastructure.Models.Enums;
 
 namespace SurvX.Infrastructure;
 
-public class SurvXDbContext : DbContext
+public class SurvXDbContext
+    : IdentityDbContext<SurvXUser, IdentityRole<Guid>, Guid>
 {
     public SurvXDbContext()
     {
+        
     }
 
-    public SurvXDbContext(DbContextOptions options)
-        :base(options)
+    public SurvXDbContext(DbContextOptions<SurvXDbContext> options)
+        : base(options)
     {
     }
 
-    public DbSet<BudgetPeriod> BudgetPeriods { get; set; }
-    public DbSet<Expense> Expenses { get; set; }
-    public DbSet<Place> Places { get; set; }
-    public DbSet<Promotion> Promotions { get; set; }
-    public DbSet<RouteHistory> RouteHistories { get; set; }
-    public DbSet<UserLocation> UserLocations { get; set; }
-    public DbSet<UserTask> UserTask { get; set; }
+    public DbSet<BudgetPeriod> BudgetPeriods { get; set; } = null!;
+    public DbSet<Expense> Expenses { get; set; } = null!;
+    public DbSet<Place> Places { get; set; } = null!;
+    public DbSet<Promotion> Promotions { get; set; } = null!;
+    public DbSet<RouteHistory> RouteHistories { get; set; } = null!;
+    public DbSet<UserLocation> UserLocations { get; set; } = null!;
+    public DbSet<UserTask> UserTasks { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-    }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        base.OnConfiguring(optionsBuilder);
+        modelBuilder.Entity<Place>()
+            .Property(p => p.Accessibility)
+            .HasConversion<int>();
     }
 }
