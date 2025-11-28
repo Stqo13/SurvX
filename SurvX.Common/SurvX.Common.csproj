@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <Folder Include="ApplicationConstants\" />
-    <Folder Include="HelperMethods\" />
   </ItemGroup>
 
   <ItemGroup>
