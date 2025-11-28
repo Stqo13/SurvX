@@ -17,7 +17,7 @@ public class Program
             options.UseSqlServer(connectionString));
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-        builder.Services.AddDefaultIdentity<SurvXUser>(options => 
+        builder.Services.AddDefaultIdentity<SurvXUser>(options =>
         options.SignIn.RequireConfirmedAccount = true)
             .AddEntityFrameworkStores<SurvXDbContext>();
         builder.Services.AddControllersWithViews();
