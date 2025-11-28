@@ -23,4 +23,9 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\SurvX.Common\SurvX.Common.csproj" />
+    <ProjectReference Include="..\SurvX.Infrastructure\SurvX.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>
