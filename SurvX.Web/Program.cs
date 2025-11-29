@@ -22,8 +22,12 @@ public class Program
             .RegisterUserDefinedServices();
 
         builder.Services.AddDefaultIdentity<SurvXUser>(options =>
-        options.SignIn.RequireConfirmedAccount = true)
-            .AddEntityFrameworkStores<SurvXDbContext>();
+        {
+            options.SignIn.RequireConfirmedAccount = false;
+            options.SignIn.RequireConfirmedEmail = false;
+        })
+        .AddEntityFrameworkStores<SurvXDbContext>();
+
         builder.Services.AddControllersWithViews();
 
         var app = builder.Build();
