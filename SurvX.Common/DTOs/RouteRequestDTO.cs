@@ -10,6 +10,6 @@
 
         public string Mode { get; set; } = "fast";
 
-        public int? DestinationPlaceId { get; set; }
+        public string TransportType { get; set; } = "walking";
     }
 }

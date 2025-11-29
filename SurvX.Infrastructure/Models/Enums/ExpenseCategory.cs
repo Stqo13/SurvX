@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace SurvX.Infrastructure.Models.Enums
+﻿namespace SurvX.Infrastructure.Models.Enums
 {
     public enum ExpenseCategory
     {
