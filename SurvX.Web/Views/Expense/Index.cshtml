@@ -1,0 +1,46 @@
+﻿@model IEnumerable<SurvX.Infrastructure.Models.Expense>
+
+@{
+    ViewData["Title"] = "Моите разходи";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-3">Моите разходи</h1>
+
+    <div class="mb-3">
+        <a asp-action="Create" class="btn btn-primary">+ Добави нов разход</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p>Все още няма въведени разходи.</p>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Сума</th>
+                    <th>Категория</th>
+                    <th>Описание</th>
+                    <th>Сметка?</th>
+                    <th>Краен срок</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td>@e.Date.ToString("dd.MM.yyyy")</td>
+                        <td>@e.Amount.ToString("F2") лв</td>
+                        <td>@e.Category</td>
+                        <td>@e.Description</td>
+                        <td>@(e.IsBill ? "Да" : "Не")</td>
+                        <td>@(e.BillDueDate.HasValue ? e.BillDueDate.Value.ToString("dd.MM.yyyy") : "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
