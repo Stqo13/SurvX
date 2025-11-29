@@ -2,47 +2,64 @@
     ViewData["Title"] = "SurvX Route";
 }
 
-<h2>Намери маршрут</h2>
+<h2 id="route-title">Transport Helper</h2>
 
 <div class="row">
     <div class="col-md-4">
-        <h4>Точки на маршрута</h4>
 
-        <div class="mb-3">
-            <label class="form-label">Избор на точка</label>
+        <div class="choose-points mb-3">
+            <label class="choose-points-title form-label">Choose points:</label>
             <div>
                 <label class="form-check-label me-3">
                     <input type="radio" name="pointSelect" value="from" class="form-check-input" checked />
-                    Начална (Start)
+                    Start Point
                 </label>
                 <label class="form-check-label">
                     <input type="radio" name="pointSelect" value="to" class="form-check-input" />
-                    Крайна (Destination)
+                    Destination Point
                 </label>
             </div>
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Текущо местоположение</label><br />
             <button id="btnUseCurrent" class="btn btn-outline-primary btn-sm">
-                Използвай текущото ми местоположение за избраната точка
+                Use current destination for a certain point.
             </button>
+        </div>
+
+        <div class="apply-address mb-3">
+            <label class="form-label">Search by address</label>
+            <input id="addressInput" type="text" class="form-control" placeholder="Enter your address (street, city...)" />
+            <button id="btnSearchAddress" class="btn btn-secondary btn-sm mt-2">
+                Apply address
+            </button>
+            <small class="text-muted d-block mt-1">
+                For Example: <em>"ул. &quot;Иван Вазов&quot; №24""</em> or <em>"Казанлък, ул. Тъжа 24""</em>.
+            </small>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Mode</label>
+            <select id="mode" class="form-select">
+                <option value="fast">Fastest Route</option>
+                <option value="cheap">Cheapest Route</option>
+                <option value="safe">Safest Route</option>
+            </select>
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Търсене по адрес</label>
-            <input id="addressInput" type="text" class="form-control" placeholder="Въведи адрес (ул., град...)" />
-            <button id="btnSearchAddress" class="btn btn-secondary btn-sm mt-2">
-                Намери на картата и сложи за избраната точка
-            </button>
-            <small class="text-muted d-block mt-1">
-                Пример: <em>"ул. &quot;Иван Вазов&quot; №24""</em> или <em>"Казанлък, ул. Тъжа 24""</em>.
-            </small>
+            <label class="form-label">Way of transport</label>
+            <select id="transportType" class="form-select">
+                <option value="walking">By Foot</option>
+                <option value="driving">By Vehicle</option>
+                <option value="transit">Public Transport</option>
+            </select>
         </div>
+
+        <button id="btnRoute" class="btn btn-primary w-100">Calculate the route</button>
 
         <hr />
 
-        <h5>Координати</h5>
+        <h5>Coordinates</h5>
 
         <div class="mb-2">
             <label class="form-label">From (start)</label>
@@ -58,73 +75,53 @@
                 <input id="toLat" type="number" step="0.000001" class="form-control" placeholder="lat" />
                 <input id="toLng" type="number" step="0.000001" class="form-control" placeholder="lng" />
             </div>
-        </div>
+        </div>  
 
-        <div class="mb-3">
-            <label class="form-label">Режим</label>
-            <select id="mode" class="form-select">
-                <option value="fast">Бърз</option>
-                <option value="cheap">Евтин</option>
-                <option value="safe">Безопасен</option>
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Начин на придвижване</label>
-            <select id="transportType" class="form-select">
-                <option value="walking">Пеша</option>
-                <option value="driving">С МПС</option>
-                <option value="transit">Градски транспорт</option>
-            </select>
-        </div>
-
-        <button id="btnRoute" class="btn btn-primary w-100">Изчисли маршрут</button>
     </div>
 
     <div class="col-md-8">
-        <h4>Карта</h4>
         <div id="map" style="width: 100%; height: 400px; border-radius: 8px; border: 1px solid #ccc;"></div>
 
-        <h4 class="mt-4">Резултат</h4>
+        <h4 class="result-title mt-4">Result</h4>
 
         <div id="routeSummary" class="card d-none">
             <div class="card-body">
-                <h5 class="card-title mb-3">Обобщение на маршрута</h5>
+                <h5 class="card-title mb-3">Route summary</h5>
 
                 <div class="row mb-2">
                     <div class="col-6">
-                        <strong>Разстояние:</strong>
+                        <strong>Distance:</strong>
                         <span id="routeDistance"></span>
                     </div>
                     <div class="col-6">
-                        <strong>Време:</strong>
+                        <strong>Time:</strong>
                         <span id="routeTime"></span>
                     </div>
                 </div>
 
                 <div class="row mb-2">
                     <div class="col-6">
-                        <strong>Режим:</strong>
+                        <strong>Mode:</strong>
                         <span id="routeMode"></span>
                     </div>
                     <div class="col-6">
-                        <strong>Придвижване:</strong>
+                        <strong>Way of Transport:</strong>
                         <span id="routeTransport"></span>
                     </div>
                 </div>
 
                 <div class="row mb-2">
                     <div class="col-6">
-                        <strong>Разход за транспорт:</strong>
+                        <strong>Transport expenses:</strong>
                         <span id="routeCost"></span>
                     </div>
                 </div>
 
                 <div class="mt-3">
-                    <strong>Риск на маршрута:</strong>
+                    <strong>Route risk:</strong>
                     <span id="routeRiskBadge" class="badge"></span>
                     <small class="text-muted d-block mt-1" style="font-size: 0.85rem;">
-                        Нисък риск = по-осветени и оживени места. Висок риск = по-изолирани/неосветени участъци.
+                        Low risk = more lit and busy areas. High risk = more isolated/unlit areas.
                     </small>
                 </div>
             </div>
@@ -258,7 +255,7 @@
 
         document.getElementById('btnUseCurrent').addEventListener('click', function () {
             if (!navigator.geolocation) {
-                alert('Геолокацията не се поддържа от този браузър.');
+                        alert('Geolocation is not supported by this browser.');
                 return;
             }
 
@@ -273,7 +270,7 @@
                 map.setView([lat, lng], 17);
             }, function (err) {
                 console.error(err);
-                alert('Грешка при взимане на локацията.');
+                alert('Error getting location.');
             }, {
                 enableHighAccuracy: true,
                 timeout: 15000,
@@ -284,7 +281,7 @@
         document.getElementById('btnSearchAddress').addEventListener('click', function () {
             const raw = document.getElementById('addressInput').value.trim();
             if (!raw) {
-                alert('Моля, въведи адрес.');
+                alert('Please enter an address.');
                 return;
             }
 
@@ -305,7 +302,7 @@
                     console.log('nominatim result:', results);
 
                     if (!results || results.length === 0) {
-                        alert('Не е намерено място с такъв адрес.');
+                                alert('No place with that address was found.');
                         return;
                     }
 
@@ -318,7 +315,7 @@
                 })
                 .catch(err => {
                     console.error(err);
-                    alert('Грешка при търсене на адрес.');
+                    alert('Error while searching for address.');
                 });
         });
 
@@ -341,7 +338,7 @@
 
             if (isNaN(data.fromLatitude) || isNaN(data.fromLongitude) ||
                 isNaN(data.toLatitude) || isNaN(data.toLongitude)) {
-                alert('Моля, задай и начална, и крайна точка (чрез карта, адрес или текущо местоположение).');
+                        alert('Please specify both a start and end point (via map, address, or current location).');
                 return;
             }
 
@@ -368,26 +365,26 @@
                     const minutes = r.totalTimeSeconds != null
                         ? Math.round(r.totalTimeSeconds / 60)
                         : null;
-                    const timeText = minutes != null ? minutes + ' мин' : 'N/A';
+                    const timeText = minutes != null ? minutes + ' minutes' : 'N/A';
 
                     let modeText = 'N/A';
-                    if (r.mode === 'fast') modeText = 'Бърз маршрут';
-                    else if (r.mode === 'cheap') modeText = 'Евтин маршрут';
-                    else if (r.mode === 'safe') modeText = 'Безопасен маршрут';
-                    else if (modeVal === 'fast') modeText = 'Бърз маршрут';
-                    else if (modeVal === 'cheap') modeText = 'Евтин маршрут';
-                    else if (modeVal === 'safe') modeText = 'Безопасен маршрут';
+                    if (r.mode === 'fast') modeText = 'Fast route';
+                    else if (r.mode === 'cheap') modeText = 'Cheap route';
+                    else if (r.mode === 'safe') modeText = 'Safe route';
+                    else if (modeVal === 'fast') modeText = 'Fast route';
+                    else if (modeVal === 'cheap') modeText = 'Cheap route';
+                    else if (modeVal === 'safe') modeText = 'Safe route';
 
                     let transportText = 'N/A';
                     const t = r.transportType || transportVal;
 
-                    if (t === 'walking') transportText = 'Пеша';
-                    else if (t === 'driving') transportText = 'С МПС';
-                    else if (t === 'transit') transportText = 'Градски транспорт';
+                    if (t === 'walking') transportText = 'By Foot';
+                    else if (t === 'driving') transportText = 'By Vehicle';
+                    else if (t === 'transit') transportText = 'By Public Transport';
 
                     const costText = (r.transportCost != null && r.transportCost > 0)
-                        ? r.transportCost.toFixed(2) + ' лв.'
-                        : '0 лв.';
+                        ? r.transportCost.toFixed(2) + ' lv.'
+                        : '0 lv.';
 
                     const risk = r.riskScore != null ? r.riskScore : null;
                     let riskText = 'N/A';
@@ -395,13 +392,13 @@
 
                     if (risk != null) {
                         if (risk < 0.33) {
-                            riskText = 'Нисък риск (' + risk.toFixed(2) + ')';
+                            riskText = 'Low risk (' + risk.toFixed(2) + ')';
                             riskClass = 'bg-success';
                         } else if (risk < 0.66) {
-                            riskText = 'Среден риск (' + risk.toFixed(2) + ')';
+                            riskText = 'Medium risk (' + risk.toFixed(2) + ')';
                             riskClass = 'bg-warning text-dark';
                         } else {
-                            riskText = 'Висок риск (' + risk.toFixed(2) + ')';
+                            riskText = 'High risk (' + risk.toFixed(2) + ')';
                             riskClass = 'bg-danger';
                         }
                     }
