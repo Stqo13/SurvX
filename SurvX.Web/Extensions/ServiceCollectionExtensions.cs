@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISavingsPlanService, SavingsPlanService>();
         services.AddScoped<IFinanceAdviceService, FinanceAdviceService>();
         services.AddHttpClient<IFinanceAiClient, FinanceAiClient>();
+        services.AddHttpClient();
 
         return services;
     }

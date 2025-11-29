@@ -377,6 +377,9 @@ namespace SurvX.Infrastructure.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<int>("AccessibilityNeeds")
+                        .HasColumnType("int");
+
                     b.Property<decimal?>("Budget")
                         .HasColumnType("decimal(18,2)");
 
@@ -397,6 +400,9 @@ namespace SurvX.Infrastructure.Migrations
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsVulnerable")
+                        .HasColumnType("bit");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -424,6 +430,9 @@ namespace SurvX.Infrastructure.Migrations
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
+
+                    b.Property<int>("ProfileGroup")
+                        .HasColumnType("int");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");

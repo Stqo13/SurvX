@@ -36,7 +36,7 @@
                 Намери на картата и сложи за избраната точка
             </button>
             <small class="text-muted d-block mt-1">
-                Пример: <em>„ул. &quot;Иван Вазов&quot; №24“</em> или <em>„Казанлък, ул. Тъжа 24“</em>.
+                Пример: <em>"ул. &quot;Иван Вазов&quot; №24""</em> или <em>"Казанлък, ул. Тъжа 24""</em>.
             </small>
         </div>
 
@@ -66,6 +66,15 @@
                 <option value="fast">Бърз</option>
                 <option value="cheap">Евтин</option>
                 <option value="safe">Безопасен</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Начин на придвижване</label>
+            <select id="transportType" class="form-select">
+                <option value="walking">Пеша</option>
+                <option value="driving">С МПС</option>
+                <option value="transit">Градски транспорт</option>
             </select>
         </div>
 
@@ -99,6 +108,13 @@
                         <span id="routeMode"></span>
                     </div>
                     <div class="col-6">
+                        <strong>Придвижване:</strong>
+                        <span id="routeTransport"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-6">
                         <strong>Разход за транспорт:</strong>
                         <span id="routeCost"></span>
                     </div>
@@ -108,7 +124,7 @@
                     <strong>Риск на маршрута:</strong>
                     <span id="routeRiskBadge" class="badge"></span>
                     <small class="text-muted d-block mt-1" style="font-size: 0.85rem;">
-                        Нисък риск – по-осветени и оживени места. Висок риск – по-изолирани/неосветени участъци.
+                        Нисък риск = по-осветени и оживени места. Висок риск = по-изолирани/неосветени участъци.
                     </small>
                 </div>
             </div>
@@ -135,7 +151,7 @@
             a = a.replace(/ул\.\s*/gi, '');
             a = a.replace(/улица\s*/gi, '');
             a = a.replace(/№\s*/gi, '');
-            a = a.replace(/[\"„”]/g, ''); 
+            a = a.replace(/[\"„”]/g, '');
 
             a = a.replace(/\s+,/g, ',').replace(/,\s+/g, ', ');
             a = a.replace(/\s{2,}/g, ' ');
@@ -162,6 +178,7 @@
 
         let fromMarker = null;
         let toMarker = null;
+        let routeLine = null;
 
         const map = L.map('map').setView([42.616, 25.395], 14);
 
@@ -179,7 +196,6 @@
                     addrInput.value = '';
                 }
 
-                // ако има вече избрана точка (маркер), центрираме картата върху нея
                 if (currentPoint === 'from' && fromMarker) {
                     const pos = fromMarker.getLatLng();
                     map.setView(pos, 17);
@@ -203,12 +219,12 @@
                             title: 'Start',
                             draggable: true
                         })
-                        .addTo(map)
-                        .on('dragend', function (e) {
-                            const pos = e.target.getLatLng();
-                            document.getElementById('fromLat').value = pos.lat.toFixed(6);
-                            document.getElementById('fromLng').value = pos.lng.toFixed(6);
-                        });
+                            .addTo(map)
+                            .on('dragend', function (e) {
+                                const pos = e.target.getLatLng();
+                                document.getElementById('fromLat').value = pos.lat.toFixed(6);
+                                document.getElementById('fromLng').value = pos.lng.toFixed(6);
+                            });
                     }
                 }
             } else {
@@ -223,12 +239,12 @@
                             title: 'Destination',
                             draggable: true
                         })
-                        .addTo(map)
-                        .on('dragend', function (e) {
-                            const pos = e.target.getLatLng();
-                            document.getElementById('toLat').value = pos.lat.toFixed(6);
-                            document.getElementById('toLng').value = pos.lng.toFixed(6);
-                        });
+                            .addTo(map)
+                            .on('dragend', function (e) {
+                                const pos = e.target.getLatLng();
+                                document.getElementById('toLat').value = pos.lat.toFixed(6);
+                                document.getElementById('toLng').value = pos.lng.toFixed(6);
+                            });
                     }
                 }
             }
@@ -307,12 +323,20 @@
         });
 
         document.getElementById('btnRoute').addEventListener('click', function () {
+            const fromLatVal = parseFloat(document.getElementById('fromLat').value);
+            const fromLngVal = parseFloat(document.getElementById('fromLng').value);
+            const toLatVal = parseFloat(document.getElementById('toLat').value);
+            const toLngVal = parseFloat(document.getElementById('toLng').value);
+            const modeVal = document.getElementById('mode').value;
+            const transportVal = document.getElementById('transportType').value;
+
             const data = {
-                fromLatitude: parseFloat(document.getElementById('fromLat').value),
-                fromLongitude: parseFloat(document.getElementById('fromLng').value),
-                toLatitude: parseFloat(document.getElementById('toLat').value),
-                toLongitude: parseFloat(document.getElementById('toLng').value),
-                mode: document.getElementById('mode').value
+                fromLatitude: fromLatVal,
+                fromLongitude: fromLngVal,
+                toLatitude: toLatVal,
+                toLongitude: toLngVal,
+                mode: modeVal,
+                transportType: transportVal
             };
 
             if (isNaN(data.fromLatitude) || isNaN(data.fromLongitude) ||
@@ -350,6 +374,16 @@
                     if (r.mode === 'fast') modeText = 'Бърз маршрут';
                     else if (r.mode === 'cheap') modeText = 'Евтин маршрут';
                     else if (r.mode === 'safe') modeText = 'Безопасен маршрут';
+                    else if (modeVal === 'fast') modeText = 'Бърз маршрут';
+                    else if (modeVal === 'cheap') modeText = 'Евтин маршрут';
+                    else if (modeVal === 'safe') modeText = 'Безопасен маршрут';
+
+                    let transportText = 'N/A';
+                    const t = r.transportType || transportVal;
+
+                    if (t === 'walking') transportText = 'Пеша';
+                    else if (t === 'driving') transportText = 'С МПС';
+                    else if (t === 'transit') transportText = 'Градски транспорт';
 
                     const costText = (r.transportCost != null && r.transportCost > 0)
                         ? r.transportCost.toFixed(2) + ' лв.'
@@ -376,6 +410,7 @@
                     document.getElementById('routeTime').textContent = timeText;
                     document.getElementById('routeMode').textContent = modeText;
                     document.getElementById('routeCost').textContent = costText;
+                    document.getElementById('routeTransport').textContent = transportText;
 
                     const riskBadge = document.getElementById('routeRiskBadge');
                     riskBadge.textContent = riskText;
@@ -387,6 +422,40 @@
                     if (rawResult) {
                         rawResult.textContent = JSON.stringify(r, null, 2);
                     }
+
+                    // 🔹 Оцветяване на маршрута на картата – ползваме координатите от бекенда
+                    if (routeLine) {
+                        map.removeLayer(routeLine);
+                        routeLine = null;
+                    }
+
+                    const colorByMode = {
+                        fast: '#007bff',   // син
+                        cheap: '#28a745',  // зелен
+                        safe: '#ff9800'    // оранжев
+                    };
+
+                    const lineColor = colorByMode[modeVal] || '#007bff';
+
+                    let routeCoords = [];
+
+                    if (Array.isArray(r.coordinates) && r.coordinates.length > 1) {
+                        routeCoords = r.coordinates.map(p => [p[0], p[1]]);
+                    } else {
+                        routeCoords = [
+                            [data.fromLatitude, data.fromLongitude],
+                            [data.toLatitude, data.toLongitude]
+                        ];
+                    }
+
+                    routeLine = L.polyline(routeCoords, {
+                        color: lineColor,
+                        weight: 6,
+                        opacity: 0.85,
+                        lineJoin: 'round'
+                    }).addTo(map);
+
+                    map.fitBounds(routeLine.getBounds(), { padding: [20, 20] });
                 })
                 .catch(err => {
                     console.error(err);
