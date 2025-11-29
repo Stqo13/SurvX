@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-
+using SurvX.Common.HelperMethods.Extensions;
 using SurvX.Infrastructure;
 using SurvX.Infrastructure.Models;
 
@@ -16,6 +16,10 @@ public class Program
         builder.Services.AddDbContext<SurvXDbContext>(options =>
             options.UseSqlServer(connectionString));
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+
+        builder.Services
+            .RegisterRepositories()
+            .RegisterUserDefinedServices();
 
         builder.Services.AddDefaultIdentity<SurvXUser>(options =>
         options.SignIn.RequireConfirmedAccount = true)

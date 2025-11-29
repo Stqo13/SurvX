@@ -1,0 +1,403 @@
+﻿@{
+    ViewData["Title"] = "SurvX Route";
+}
+
+<h2>Намери маршрут</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <h4>Точки на маршрута</h4>
+
+        <div class="mb-3">
+            <label class="form-label">Избор на точка</label>
+            <div>
+                <label class="form-check-label me-3">
+                    <input type="radio" name="pointSelect" value="from" class="form-check-input" checked />
+                    Начална (Start)
+                </label>
+                <label class="form-check-label">
+                    <input type="radio" name="pointSelect" value="to" class="form-check-input" />
+                    Крайна (Destination)
+                </label>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Текущо местоположение</label><br />
+            <button id="btnUseCurrent" class="btn btn-outline-primary btn-sm">
+                Използвай текущото ми местоположение за избраната точка
+            </button>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Търсене по адрес</label>
+            <input id="addressInput" type="text" class="form-control" placeholder="Въведи адрес (ул., град...)" />
+            <button id="btnSearchAddress" class="btn btn-secondary btn-sm mt-2">
+                Намери на картата и сложи за избраната точка
+            </button>
+            <small class="text-muted d-block mt-1">
+                Пример: <em>„ул. &quot;Иван Вазов&quot; №24“</em> или <em>„Казанлък, ул. Тъжа 24“</em>.
+            </small>
+        </div>
+
+        <hr />
+
+        <h5>Координати</h5>
+
+        <div class="mb-2">
+            <label class="form-label">From (start)</label>
+            <div class="d-flex gap-2">
+                <input id="fromLat" type="number" step="0.000001" class="form-control" placeholder="lat" />
+                <input id="fromLng" type="number" step="0.000001" class="form-control" placeholder="lng" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">To (destination)</label>
+            <div class="d-flex gap-2">
+                <input id="toLat" type="number" step="0.000001" class="form-control" placeholder="lat" />
+                <input id="toLng" type="number" step="0.000001" class="form-control" placeholder="lng" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Режим</label>
+            <select id="mode" class="form-select">
+                <option value="fast">Бърз</option>
+                <option value="cheap">Евтин</option>
+                <option value="safe">Безопасен</option>
+            </select>
+        </div>
+
+        <button id="btnRoute" class="btn btn-primary w-100">Изчисли маршрут</button>
+    </div>
+
+    <div class="col-md-8">
+        <h4>Карта</h4>
+        <div id="map" style="width: 100%; height: 400px; border-radius: 8px; border: 1px solid #ccc;"></div>
+
+        <h4 class="mt-4">Резултат</h4>
+
+        <div id="routeSummary" class="card d-none">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Обобщение на маршрута</h5>
+
+                <div class="row mb-2">
+                    <div class="col-6">
+                        <strong>Разстояние:</strong>
+                        <span id="routeDistance"></span>
+                    </div>
+                    <div class="col-6">
+                        <strong>Време:</strong>
+                        <span id="routeTime"></span>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-6">
+                        <strong>Режим:</strong>
+                        <span id="routeMode"></span>
+                    </div>
+                    <div class="col-6">
+                        <strong>Разход за транспорт:</strong>
+                        <span id="routeCost"></span>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <strong>Риск на маршрута:</strong>
+                    <span id="routeRiskBadge" class="badge"></span>
+                    <small class="text-muted d-block mt-1" style="font-size: 0.85rem;">
+                        Нисък риск – по-осветени и оживени места. Висок риск – по-изолирани/неосветени участъци.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <pre id="result" class="mt-3 d-none" style="background:#111; color:#0f0; padding:1rem; border-radius:6px;"></pre>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+}
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+
+    <script>
+        function normalizeAddress(input) {
+            let a = input.trim();
+
+            a = a.replace(/гр\.\s*/gi, '');
+            a = a.replace(/град\s*/gi, '');
+            a = a.replace(/ул\.\s*/gi, '');
+            a = a.replace(/улица\s*/gi, '');
+            a = a.replace(/№\s*/gi, '');
+            a = a.replace(/[\"„”]/g, ''); 
+
+            a = a.replace(/\s+,/g, ',').replace(/,\s+/g, ', ');
+            a = a.replace(/\s{2,}/g, ' ');
+
+            const hasKazanlak = /Казанлък|Kazanlak/i.test(a);
+            const hasBulgaria = /България|Bulgaria/i.test(a);
+
+            if (!hasKazanlak) {
+                if (a.length > 0) {
+                    a += ', Казанлък';
+                } else {
+                    a = 'Казанлък';
+                }
+            }
+
+            if (!hasBulgaria) {
+                a += ', България';
+            }
+
+            return a;
+        }
+
+        let currentPoint = 'from';
+
+        let fromMarker = null;
+        let toMarker = null;
+
+        const map = L.map('map').setView([42.616, 25.395], 14);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        document.querySelectorAll('input[name="pointSelect"]').forEach(r => {
+            r.addEventListener('change', function () {
+                currentPoint = this.value;
+
+                const addrInput = document.getElementById('addressInput');
+                if (addrInput) {
+                    addrInput.value = '';
+                }
+
+                // ако има вече избрана точка (маркер), центрираме картата върху нея
+                if (currentPoint === 'from' && fromMarker) {
+                    const pos = fromMarker.getLatLng();
+                    map.setView(pos, 17);
+                } else if (currentPoint === 'to' && toMarker) {
+                    const pos = toMarker.getLatLng();
+                    map.setView(pos, 17);
+                }
+            });
+        });
+
+        function setPoint(point, lat, lng, updateMap) {
+            if (point === 'from') {
+                document.getElementById('fromLat').value = lat.toFixed(6);
+                document.getElementById('fromLng').value = lng.toFixed(6);
+
+                if (updateMap) {
+                    if (fromMarker) {
+                        fromMarker.setLatLng([lat, lng]);
+                    } else {
+                        fromMarker = L.marker([lat, lng], {
+                            title: 'Start',
+                            draggable: true
+                        })
+                        .addTo(map)
+                        .on('dragend', function (e) {
+                            const pos = e.target.getLatLng();
+                            document.getElementById('fromLat').value = pos.lat.toFixed(6);
+                            document.getElementById('fromLng').value = pos.lng.toFixed(6);
+                        });
+                    }
+                }
+            } else {
+                document.getElementById('toLat').value = lat.toFixed(6);
+                document.getElementById('toLng').value = lng.toFixed(6);
+
+                if (updateMap) {
+                    if (toMarker) {
+                        toMarker.setLatLng([lat, lng]);
+                    } else {
+                        toMarker = L.marker([lat, lng], {
+                            title: 'Destination',
+                            draggable: true
+                        })
+                        .addTo(map)
+                        .on('dragend', function (e) {
+                            const pos = e.target.getLatLng();
+                            document.getElementById('toLat').value = pos.lat.toFixed(6);
+                            document.getElementById('toLng').value = pos.lng.toFixed(6);
+                        });
+                    }
+                }
+            }
+        }
+
+        map.on('click', function (e) {
+            const lat = e.latlng.lat;
+            const lng = e.latlng.lng;
+            setPoint(currentPoint, lat, lng, true);
+        });
+
+        document.getElementById('btnUseCurrent').addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                alert('Геолокацията не се поддържа от този браузър.');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                const acc = pos.coords.accuracy;
+
+                console.log('browser location (RAW):', lat, lng, 'accuracy:', acc);
+
+                setPoint(currentPoint, lat, lng, true);
+                map.setView([lat, lng], 17);
+            }, function (err) {
+                console.error(err);
+                alert('Грешка при взимане на локацията.');
+            }, {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            });
+        });
+
+        document.getElementById('btnSearchAddress').addEventListener('click', function () {
+            const raw = document.getElementById('addressInput').value.trim();
+            if (!raw) {
+                alert('Моля, въведи адрес.');
+                return;
+            }
+
+            const query = normalizeAddress(raw);
+            console.log('normalized address:', query);
+
+            const url = 'https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q='
+                + encodeURIComponent(query);
+
+            fetch(url, {
+                headers: {
+                    'Accept': 'application/json',
+                    'User-Agent': 'SurvX-Hackathon-App'
+                }
+            })
+                .then(r => r.json())
+                .then(results => {
+                    console.log('nominatim result:', results);
+
+                    if (!results || results.length === 0) {
+                        alert('Не е намерено място с такъв адрес.');
+                        return;
+                    }
+
+                    const best = results[0];
+                    const lat = parseFloat(best.lat);
+                    const lng = parseFloat(best.lon);
+
+                    setPoint(currentPoint, lat, lng, true);
+                    map.setView([lat, lng], 17);
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('Грешка при търсене на адрес.');
+                });
+        });
+
+        document.getElementById('btnRoute').addEventListener('click', function () {
+            const data = {
+                fromLatitude: parseFloat(document.getElementById('fromLat').value),
+                fromLongitude: parseFloat(document.getElementById('fromLng').value),
+                toLatitude: parseFloat(document.getElementById('toLat').value),
+                toLongitude: parseFloat(document.getElementById('toLng').value),
+                mode: document.getElementById('mode').value
+            };
+
+            if (isNaN(data.fromLatitude) || isNaN(data.fromLongitude) ||
+                isNaN(data.toLatitude) || isNaN(data.toLongitude)) {
+                alert('Моля, задай и начална, и крайна точка (чрез карта, адрес или текущо местоположение).');
+                return;
+            }
+
+            fetch('@Url.Action("Calculate", "Route")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+                .then(r => {
+                    if (!r.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return r.json();
+                })
+                .then(r => {
+                    console.log('route result:', r);
+
+                    const distanceKm = r.totalDistanceMeters != null
+                        ? (r.totalDistanceMeters / 1000).toFixed(2) + ' km'
+                        : 'N/A';
+
+                    const minutes = r.totalTimeSeconds != null
+                        ? Math.round(r.totalTimeSeconds / 60)
+                        : null;
+                    const timeText = minutes != null ? minutes + ' мин' : 'N/A';
+
+                    let modeText = 'N/A';
+                    if (r.mode === 'fast') modeText = 'Бърз маршрут';
+                    else if (r.mode === 'cheap') modeText = 'Евтин маршрут';
+                    else if (r.mode === 'safe') modeText = 'Безопасен маршрут';
+
+                    const costText = (r.transportCost != null && r.transportCost > 0)
+                        ? r.transportCost.toFixed(2) + ' лв.'
+                        : '0 лв.';
+
+                    const risk = r.riskScore != null ? r.riskScore : null;
+                    let riskText = 'N/A';
+                    let riskClass = 'bg-secondary';
+
+                    if (risk != null) {
+                        if (risk < 0.33) {
+                            riskText = 'Нисък риск (' + risk.toFixed(2) + ')';
+                            riskClass = 'bg-success';
+                        } else if (risk < 0.66) {
+                            riskText = 'Среден риск (' + risk.toFixed(2) + ')';
+                            riskClass = 'bg-warning text-dark';
+                        } else {
+                            riskText = 'Висок риск (' + risk.toFixed(2) + ')';
+                            riskClass = 'bg-danger';
+                        }
+                    }
+
+                    document.getElementById('routeDistance').textContent = distanceKm;
+                    document.getElementById('routeTime').textContent = timeText;
+                    document.getElementById('routeMode').textContent = modeText;
+                    document.getElementById('routeCost').textContent = costText;
+
+                    const riskBadge = document.getElementById('routeRiskBadge');
+                    riskBadge.textContent = riskText;
+                    riskBadge.className = 'badge ' + riskClass;
+
+                    document.getElementById('routeSummary').classList.remove('d-none');
+
+                    const rawResult = document.getElementById('result');
+                    if (rawResult) {
+                        rawResult.textContent = JSON.stringify(r, null, 2);
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    document.getElementById('routeSummary').classList.add('d-none');
+
+                    const rawResult = document.getElementById('result');
+                    if (rawResult) {
+                        rawResult.classList.remove('d-none');
+                        rawResult.textContent = 'Error: ' + err.message;
+                    }
+                });
+        });
+    </script>
+}
