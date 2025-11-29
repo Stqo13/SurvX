@@ -13,5 +13,7 @@ public class FinanceContextForAi
     public decimal BillsSpent { get; set; }
     public decimal OtherSpent { get; set; }
     public decimal BillsDueSoon { get; set; }
+    public decimal PlannedIncome { get; set; }
     public decimal AidIncome { get; set; }
+    public decimal TotalIncome => PlannedIncome + AidIncome;
 }

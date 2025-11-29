@@ -46,7 +46,8 @@ public class SavingsPlanService(
             BillsSpent = bills,
             OtherSpent = other,
             BillsDueSoon = budget.BillsDueSoon,
-            AidIncome = aidIncome
+            AidIncome = aidIncome,
+            PlannedIncome = budget.PlannedIncome
         };
 
         var prompt = BuildSavingsPlanPrompt(contex, "bg");
@@ -67,6 +68,11 @@ public class SavingsPlanService(
 
         sb.AppendLine("You are SurvX, an AI assistant that helps extremely low-income users plan how to save money in a realistic way.");
         sb.AppendLine("The user lives on a very tight budget. Your job is NOT to be generic, but to give survival-level saving strategies.");
+        sb.AppendLine();
+        sb.AppendLine("User income context:");
+        sb.AppendLine($"Planned monthly income (salary, pensions, etc.): {c.PlannedIncome:F2}");
+        sb.AppendLine($"Monthly aid income (support, subsidies): {c.AidIncome:F2}");
+        sb.AppendLine($"Total monthly income: {c.TotalIncome:F2}");
         sb.AppendLine();
         sb.AppendLine("Here is the user's financial context for the current budget period:");
         sb.AppendLine($"Daily budget: {c.DailyBudget:F2}");
