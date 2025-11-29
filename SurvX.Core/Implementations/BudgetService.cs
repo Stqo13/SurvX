@@ -119,7 +119,9 @@ public class BudgetService(
                 : 0,
             Status = status,
             TotalSpent = totalSpentSoFar,
-            BillsDueSoon = billsDueSoon
+            BillsDueSoon = billsDueSoon,
+            PlannedIncome = period.PlannedIncome,
+            AidIncome = aidIncome
         };
 
         return budget;

@@ -1,14 +1,27 @@
-﻿using SurvX.ViewModels.AIViewModels;
+﻿using System.ComponentModel.DataAnnotations;
+
+using SurvX.ViewModels.AIViewModels;
 using SurvX.ViewModels.BudgetViewModels;
 
 namespace SurvX.ViewModels.SavingViewModels;
 
 public class SavingsPlanInfoViewModel
 {
-    public decimal AidIncome { get; set; }
-    public DateTime Date { get; set; } = DateTime.UtcNow.Date;
-    public BudgetOverviewViewModel? Budget { get; set; }
-    public SavingsPlanViewModel? Plan { get; set; }
+    [Display(Name = "Месечен доход (без помощи)")]
+    [Range(0, double.MaxValue, ErrorMessage = "Доходът трябва да е 0 или повече.")]
+    public decimal PlannedIncome { get; set; }
 
+    [Display(Name = "Помощи / субсидии за периода")]
+    [Range(0, double.MaxValue, ErrorMessage = "Помощите трябва да са 0 или повече.")]
+    public decimal AidIncome { get; set; }
+
+    [DataType(DataType.Date)]
+    [Display(Name = "Дата в периода")]
+    public DateTime Date { get; set; } = DateTime.UtcNow.Date;
+    
+    public BudgetOverviewViewModel? Budget { get; set; }
+    
+    public SavingsPlanViewModel? Plan { get; set; }
+    
     public string? ErrorMessage { get; set; }
 }
