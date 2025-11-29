@@ -24,8 +24,7 @@ public class ExpenseController(
         }
         else
         {
-            // TODO: махни това в продукция / редиректни към Login
-            userId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+            return RedirectToAction("Login");
         }
 
         var all = (await expenseRepository.GetAllAsync())
@@ -68,8 +67,7 @@ public class ExpenseController(
             }
             else
             {
-                // TODO: махни това или редиректни към login
-                userId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+                return RedirectToAction("Login");
             }
 
             var date = model.Date.Date;

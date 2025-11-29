@@ -1,59 +1,58 @@
-﻿@using SurvX.ViewModels.BudgetViewModels;
-@model BudgetInfoViewModel;
+﻿@model SurvX.ViewModels.BudgetViewModels.BudgetInfoViewModel
 
 @{
-    ViewData["Title"] = "Бюджет – SurvX";
+    ViewData["Title"] = "Budget Calculator";
 }
 
 <div class="container mt-4">
-    <h1 class="mb-4">Бюджет за оцеляване</h1>
-    <p class="text-muted">
-        Тук SurvX изчислява колко можеш да харчиш на ден и за целия период, като взима предвид доходи, помощи и разходи.
-    </p>
-
-    <form method="post" asp-action="Index" class="mb-4">
-        @Html.AntiForgeryToken()
-
-        <div class="row">
-            <div class="col-md-4 mb-3">
-                <label asp-for="AidIncome" class="form-label">Очаквани помощи за периода (лв)</label>
-                <input asp-for="AidIncome" class="form-control" type="number" step="0.01" />
-            </div>
-
-            <div class="col-md-4 mb-3">
-                <label asp-for="Date" class="form-label">Дата в периода</label>
-                <input asp-for="Date" class="form-control" type="date" />
-            </div>
-
-            <div class="col-md-4 mb-3 d-flex align-items-end">
-                <button type="submit" class="btn btn-primary w-100">
-                    Преизчисли бюджета
-                </button>
-            </div>
-        </div>
-    </form>
+    <h2 class="mb-3">Budget Calculator</h2>
 
     @if (!string.IsNullOrEmpty(Model.ErrorMessage))
     {
-        <div class="alert alert-danger">
-            @Model.ErrorMessage
-        </div>
+        <div class="alert alert-danger">@Model.ErrorMessage</div>
     }
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="PlannedIncome" class="form-label"></label>
+                        <input asp-for="PlannedIncome" class="form-control" />
+                        <span asp-validation-for="PlannedIncome" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="AidIncome" class="form-label"></label>
+                        <input asp-for="AidIncome" class="form-control" />
+                        <span asp-validation-for="AidIncome" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Date" class="form-label"></label>
+                        <input asp-for="Date" type="date" class="form-control" />
+                        <span asp-validation-for="Date" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary">Calculate</button>
+            </form>
+        </div>
+    </div>
 
     @if (Model.Overview != null)
     {
         var o = Model.Overview;
 
-        <div class="row mb-4">
+        <div class="row">
             <div class="col-md-4 mb-3">
                 <div class="card border-@GetStatusColor(o.Status)">
                     <div class="card-body">
-                        <h5 class="card-title">Бюджет за днес</h5>
-                        <p class="display-6">@o.DailyBudget.ToString("F2") лв</p>
-                        <p>
-                            Оставащи дни в периода: <strong>@o.DaysLeft</strong><br />
-                            Прогнозни дни на оцеляване: <strong>@o.SurvivalDaysEstimate</strong>
-                        </p>
+                        <h5>Daily Budget</h5>
+                        <p class="fs-3 fw-bold">@o.DailyBudget.ToString("F2") лв</p>
+                        <p>Days left: <strong>@o.DaysLeft</strong></p>
                         <span class="badge bg-@GetStatusColor(o.Status)">
                             @o.Status.ToUpper()
                         </span>
@@ -64,13 +63,9 @@
             <div class="col-md-4 mb-3">
                 <div class="card">
                     <div class="card-body">
-                        <h5 class="card-title">Периоден бюджет</h5>
-                        <p>
-                            Нетен бюджет за периода (доход + помощи - фиксирани разходи):<br />
-                            <strong>@o.PeriodNetAvailable.ToString("F2") лв</strong><br />
-                            Оставащ бюджет за периода:<br />
-                            <strong>@o.RemainingForPeriod.ToString("F2") лв</strong>
-                        </p>
+                        <h5>Period Net Available</h5>
+                        <p class="fs-5">@o.PeriodNetAvailable.ToString("F2") лв</p>
+                        <p>Remaining: <strong>@o.RemainingForPeriod.ToString("F2") лв</strong></p>
                     </div>
                 </div>
             </div>
@@ -78,27 +73,19 @@
             <div class="col-md-4 mb-3">
                 <div class="card">
                     <div class="card-body">
-                        <h5 class="card-title">Разходи и сметки</h5>
-                        <p>
-                            Общо похарчено до избраната дата:<br />
-                            <strong>@o.TotalSpent.ToString("F2") лв</strong><br />
-                            Сметки в следващите 7 дни:<br />
-                            <strong>@o.BillsDueSoon.ToString("F2") лв</strong><br />
-                            Помощи, включени в изчислението:<br />
-                            <strong>@Model.AidIncome.ToString("F2") лв</strong>
-                        </p>
+                        <h5>Expenses / Bills</h5>
+                        <p>Total spent: <strong>@o.TotalSpent.ToString("F2") лв</strong></p>
+                        <p>Bills in next 7 days: <strong>@o.BillsDueSoon.ToString("F2") лв</strong></p>
                     </div>
                 </div>
             </div>
         </div>
-
-        <div class="mt-3">
-            <a asp-controller="Savings" asp-action="Index" asp-route-aid="@Model.AidIncome" class="btn btn-outline-secondary">
-                Виж план за спестяване на база този бюджет →
-            </a>
-        </div>
     }
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
 
 @functions {
     string GetStatusColor(string status) =>

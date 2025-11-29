@@ -37,14 +37,13 @@ public class SavingsController(
         {
             if (User?.Identity?.IsAuthenticated != true)
             {
-                // ако нямаш още готов login – може временно да редиректнеш или да ползваш demo user
-                return Challenge();
+                return RedirectToAction("Login");   
             }
 
             var user = await userManager.GetUserAsync(User);
             if (user == null)
             {
-                return Challenge();
+                return RedirectToAction("Login");
             }
 
             Guid userId = user.Id;
