@@ -7,6 +7,8 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection RegisterRepositories(
                 this IServiceCollection services)
     {
+
+
         return services;
     }
 
