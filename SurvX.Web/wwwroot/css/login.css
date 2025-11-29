@@ -1,0 +1,138 @@
+﻿#main-login-container {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+}
+
+/* Card container */
+#login-container {
+    background-color: #43a38e;
+    padding: 40px;
+    border-radius: 12px;
+    width: 600px;
+    margin: 30px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Title */
+#login-title {
+    text-align: center;
+    color: white;
+    margin-bottom: 25px;
+    font-size: 2em;
+    font-weight: 700;
+}
+
+/* Form layout */
+#login-form {
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+    border-radius: 10px;
+    padding: 30px;
+    gap: 20px;
+}
+
+/* Form label */
+.form-label {
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: var(--gray);
+}
+
+/* Inputs */
+.form-input {
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--light-gray);
+    background: #fafafa;
+    transition: all 0.25s ease;
+    font-size: 1em;
+}
+
+    .form-input:hover {
+        background: white;
+    }
+
+    .form-input:focus {
+        border-color: #d6d0d2;
+        background-color: #e8e6e7;
+    }
+
+/* Remember Me */
+#remember-me-container {
+    display: flex;
+    align-items: center;
+}
+
+.remember-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gray);
+}
+
+/* Error text */
+.error-message {
+    color: var(--red-pink);
+    font-size: 0.85em;
+}
+
+/* Login button */
+#login-submit {
+    padding: 14px;
+    background-color: #276b5c;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 1.1em;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+    #login-submit:hover {
+        background-color: #13362d;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+
+#login-links-container {
+    width: 100%;
+}
+/* Bottom links */
+#login-links {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+}
+
+    #login-links a {
+        text-decoration: none;
+        color: var(--green);
+        font-size: 0.95em;
+        transition: 0.2s ease;
+    }
+
+        #login-links a:hover {
+            color: var(--orange);
+            text-decoration: underline;
+        }

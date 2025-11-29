@@ -1,5 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
+using SurvX.Infrastructure.Models.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace SurvX.Infrastructure.Models
 {
@@ -13,6 +14,12 @@ namespace SurvX.Infrastructure.Models
 
         public decimal? Budget { get; set; }
         public string? City { get; set; }
+
+        public AccessibilityFlag AccessibilityNeeds { get; set; } = AccessibilityFlag.None;
+
+        public TargetGroup ProfileGroup { get; set; } = TargetGroup.General;
+
+        public bool IsVulnerable { get; set; } = false;
 
         public ICollection<BudgetPeriod> BudgetPeriods { get; set; } = new List<BudgetPeriod>();
         public ICollection<Expense> Expenses { get; set; } = new List<Expense>();

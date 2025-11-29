@@ -1,10 +1,17 @@
-﻿namespace SurvX.Infrastructure.Models.Enums;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
-public enum TargetGroup
+namespace SurvX.Infrastructure.Models.Enums
 {
-    General = 0,
-    LowIncome = 1,
-    Disabled = 2,
-    Homeless = 3,
-    Elderly = 4
+    public enum TargetGroup
+    {
+        General = 0,
+        LowIncome = 1,
+        Disabled = 2,
+        Homeless = 3,
+        Elderly = 4
+    }
 }
