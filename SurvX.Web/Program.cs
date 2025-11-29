@@ -1,6 +1,6 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using SurvX.Common.HelperMethods.Extensions;
+
+using SurvX.Web.Extensions;
 using SurvX.Infrastructure;
 using SurvX.Infrastructure.Models;
 

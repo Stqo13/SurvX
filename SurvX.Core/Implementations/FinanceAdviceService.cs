@@ -1,10 +1,9 @@
-﻿using System.Data.Entity;
-
-using SurvX.Core.Interfaces;
+﻿using SurvX.Core.Interfaces;
 using SurvX.Infrastructure.Models;
 using SurvX.Infrastructure.Repository.Interfaces;
 using SurvX.ViewModels.FinanceViewModels;
 using SurvX.Infrastructure.Models.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace SurvX.Core.Implementations;
 

@@ -1,7 +1,6 @@
-﻿using System.Data.Entity;
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
-
+using Microsoft.EntityFrameworkCore;
 using SurvX.Core.Interfaces;
 using SurvX.Infrastructure.Models;
 using SurvX.Infrastructure.Models.Enums;
