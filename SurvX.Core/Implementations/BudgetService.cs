@@ -36,19 +36,36 @@ public class BudgetService(
             };
         }
 
-        var expenseEntities = expensesRepository.GetAllAttached();
-
-        var expenses = await expenseEntities
-            .Where(e => e.UserId == userId && e.Date.Date >= period!.StartDate.Date && e.Date.Date <= date.Date)
-            .ToListAsync();
-
-        var totalSpent = expenses.Sum(e => e.Amount);
-
         var totalIncome = period!.PlannedIncome + aidIncome;
 
-        var periodNetAvailable = totalIncome - period.PlannedFixedExpenses;
+        var allExpenseEntities = expensesRepository.GetAllAttached();
 
-        var remaining = periodNetAvailable - totalSpent;
+        var allExpenses = await allExpenseEntities
+            .Where(e => e.UserId == userId && e.BudgetPeriodId == period.Id)
+            .ToListAsync();
+
+        var totalBillsForPeriod = allExpenses
+            .Where(e => e.IsBill
+                     && e.BillDueDate is not null
+                     && e.BillDueDate.Value.Date >= period.StartDate.Date
+                     && e.BillDueDate.Value.Date <= period.EndDate.Date)
+            .Sum(e => e.Amount);
+
+        var totalSpentSoFar = allExpenses
+            .Where(e => e.Date.Date >= period.StartDate.Date && e.Date.Date <= period.EndDate.Date) 
+            .Sum(e => e.Amount);
+
+        var variableSpentSoFar = allExpenses
+            .Where(e => !e.IsBill
+                 && e.Date.Date >= period.StartDate.Date
+                 && e.Date.Date <= date.Date)
+            .Sum(e => e.Amount);
+
+        // Пари за живот след като отделим за сметки
+        var netAvailableForPeriod = totalIncome - totalBillsForPeriod;
+
+        // Оставащ свободен бюджет за периода
+        var remainingVariableBudget = netAvailableForPeriod - variableSpentSoFar;
 
         var daysLeft = (period.EndDate.Date - date.Date).Days + 1;
 
@@ -61,22 +78,20 @@ public class BudgetService(
 
         if (daysLeft > 0)
         {
-            dailyBudget = remaining / daysLeft;
+            dailyBudget = remainingVariableBudget / daysLeft;
         }
         else
         {
             dailyBudget = 0;
         }
 
-        var upcomingBillsEntities = expensesRepository.GetAllAttached();
-
-        var upcomingBills = await upcomingBillsEntities
-            .Where(e => e.UserId == userId && e.IsBill && e.BillDueDate != null
-                && e.BillDueDate.Value.Date >= date.Date
-                && e.BillDueDate.Value.Date <= date.Date.AddDays(7))
-            .ToListAsync();
-
-        var billsDueSoon = upcomingBills.Sum(b => b.Amount);
+        // Сметки, които скоро са за плащане (следващите 7 дни)
+        var billsDueSoon = allExpenses
+            .Where(e => e.IsBill
+                 && e.BillDueDate != null
+                 && e.BillDueDate.Value.Date >= date.Date
+                 && e.BillDueDate.Value.Date <= date.Date.AddDays(7))
+            .Sum(e => e.Amount);
 
         string status = string.Empty;
 
@@ -96,13 +111,14 @@ public class BudgetService(
         var budget = new BudgetOverviewViewModel()
         {
             DailyBudget = Math.Max(dailyBudget, 0),
-            RemainingForPeriod = Math.Max(remaining, 0),
+            PeriodNetAvailable = Math.Max(netAvailableForPeriod, 0),
+            RemainingForPeriod = Math.Max(remainingVariableBudget, 0),
             DaysLeft = daysLeft,
-            SurvivalDaysEstimate = remaining > 0 && dailyBudget > 0
-                ? (int)(remaining / dailyBudget)
+            SurvivalDaysEstimate = remainingVariableBudget > 0 && dailyBudget > 0
+                ? (int)(remainingVariableBudget / dailyBudget)
                 : 0,
             Status = status,
-            TotalSpent = totalSpent,
+            TotalSpent = totalSpentSoFar,
             BillsDueSoon = billsDueSoon
         };
 

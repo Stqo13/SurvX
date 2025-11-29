@@ -1,6 +1,8 @@
 ﻿using System.Text;
 using System.Text.Json;
+
 using Microsoft.EntityFrameworkCore;
+
 using SurvX.Core.Interfaces;
 using SurvX.Infrastructure.Models;
 using SurvX.Infrastructure.Models.Enums;
@@ -59,7 +61,7 @@ public class SavingsPlanService(
         return plan;
     }
 
-    private string BuildSavingsPlanPrompt(FinanceContextForAi c, string language = "bg")
+    private string BuildSavingsPlanPrompt(FinanceContextForAi c, string language = "en")
     {
         var sb = new StringBuilder();
 
@@ -127,9 +129,9 @@ public class SavingsPlanService(
                 }
                 ");
         
-        if (language == "bg")
+        if (language == "en")
         {
-            sb.AppendLine("Write all human-readable text fields (summary, reason, occasion, actions, tips) in Bulgarian language.");
+            sb.AppendLine("Write all human-readable text fields (summary, reason, occasion, actions, tips) in English language.");
         }
 
         return sb.ToString();
