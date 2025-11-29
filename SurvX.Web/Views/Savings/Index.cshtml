@@ -1,0 +1,173 @@
+﻿@model SurvX.ViewModels.SavingViewModels.SavingsPlanInfoViewModel;
+@{
+    ViewData["Title"] = "AI Savings Plan";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4 fw-bold">AI Savings Plan (SurvX)</h2>
+
+    <!-- Error -->
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <!-- Form -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="post">
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-semibold">Aid Income (помощи / субсидии)</label>
+                        <input asp-for="AidIncome" class="form-control" placeholder="Пример: 120.00" />
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-semibold">Date</label>
+                        <input asp-for="Date" type="date" class="form-control" />
+                    </div>
+
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button class="btn btn-primary w-100">Generate AI Plan</button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Budget Overview -->
+    @if (Model.Budget != null)
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="fw-bold mb-0">Budget Overview</h5>
+            </div>
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="p-3 border rounded text-center">
+                            <div class="fw-bold text-secondary">Daily Budget</div>
+                            <div class="fs-4">@Model.Budget.DailyBudget.ToString("F2") лв</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="p-3 border rounded text-center">
+                            <div class="fw-bold text-secondary">Days Left</div>
+                            <div class="fs-4">@Model.Budget.DaysLeft</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="p-3 border rounded text-center">
+                            <div class="fw-bold text-secondary">Remaining</div>
+                            <div class="fs-4">@Model.Budget.RemainingForPeriod.ToString("F2") лв</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="p-3 border rounded text-center">
+                            <div class="fw-bold text-secondary">Bills (7 days)</div>
+                            <div class="fs-4">@Model.Budget.BillsDueSoon.ToString("F2") лв</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    }
+
+    <!-- AI Savings Plan -->
+    @if (Model.Plan != null)
+    {
+        <div class="card shadow-sm mb-5">
+            <div class="card-header bg-success text-white">
+                <h5 class="fw-bold mb-0">AI Savings Plan</h5>
+            </div>
+
+            <div class="card-body">
+
+                <h5 class="fw-bold">Summary</h5>
+                <p class="text-muted">@Model.Plan.Summary</p>
+
+                <hr />
+
+                <h5 class="fw-bold">Goals</h5>
+                @if (Model.Plan.Goals.Count == 0)
+                {
+                    <p class="text-muted">No goals detected.</p>
+                }
+                else
+                {
+                    <div class="row">
+                        @foreach (var g in Model.Plan.Goals)
+                        {
+                            <div class="col-md-6 mb-3">
+                                <div class="border rounded p-3 h-100">
+                                    <h6 class="fw-bold">@g.Name</h6>
+                                    <p class="mb-1"><strong>Reason:</strong> @g.Reason</p>
+                                    <p class="mb-1"><strong>Occasion:</strong> @g.Occasion</p>
+                                    <p class="mb-1"><strong>Target Amount:</strong> @g.TargetAmount лв</p>
+                                    <p class="mb-1"><strong>Monthly Contribution:</strong> @g.MonthlyContribution лв</p>
+                                    <p class="mb-1"><strong>Priority:</strong> @g.Priority</p>
+                                    <p class="mb-1"><strong>Target Date:</strong> @(g.TargetDate?.ToString("yyyy-MM-dd") ?? "N/A")</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <hr />
+
+                <h5 class="fw-bold">Category Adjustments</h5>
+                @if (Model.Plan.CategoryAdjustments.Count == 0)
+                {
+                    <p class="text-muted">No adjustments suggested.</p>
+                }
+                else
+                {
+                    <div class="list-group mb-4">
+                        @foreach (var cat in Model.Plan.CategoryAdjustments)
+                        {
+                            <div class="list-group-item">
+                                <h6 class="fw-bold">@cat.Category</h6>
+                                <p><strong>Current:</strong> @cat.CurrentMonthly лв → <strong>Suggested:</strong> @cat.SuggestedMonthly лв</p>
+
+                                <ul>
+                                    @foreach (var action in cat.Actions)
+                                    {
+                                        <li>@action</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <hr />
+
+                <h5 class="fw-bold">Daily / Weekly Tips</h5>
+                @if (Model.Plan.DailyOrWeeklyTips.Count == 0)
+                {
+                    <p class="text-muted">No tips provided.</p>
+                }
+                else
+                {
+                    <ul class="list-group">
+                        @foreach (var tip in Model.Plan.DailyOrWeeklyTips)
+                        {
+                            <li class="list-group-item">@tip</li>
+                        }
+                    </ul>
+                }
+
+            </div>
+        </div>
+    }
+
+</div>
