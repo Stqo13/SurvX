@@ -4,56 +4,44 @@
     ViewData["Title"] = "Register";
 }
 
-<h1>@ViewData["Title"]</h1>
+<div id="main-register-container">
+    <div id="register-container">
+        <h2 id="register-title">Register</h2>
+        <form method="post" asp-area="Identity" asp-page="/Account/Register" id="register-form">
+            <div class="form-group" id="form-group-firstname">
+                <label for="firstName" class="form-label">First Name</label>
+                <input asp-for="Input.FirstName" type="text" id="firstName" class="form-input" required>
+                <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+            </div>
 
-<div id="register-container">
-    <h1 id="register-title">Register</h1>
-    <form id="register-form" novalidate>
-        <!-- First Name -->
-        <div class="form-group" id="form-group-firstname">
-            <label for="firstName" class="form-label">First Name</label>
-            <input type="text" id="firstName" name="firstName" class="form-input" required>
-            <div class="error-message" id="error-firstname"></div>
-        </div>
+            <div class="form-group" id="form-group-lastname">
+                <label for="lastName" class="form-label">Last Name</label>
+                <input asp-for="Input.LastName" type="text" id="lastName" class="form-input" required>
+                <span asp-validation-for="Input.LastName" class="text-danger"></span>
+            </div>
 
-        <!-- Last Name -->
-        <div class="form-group" id="form-group-lastname">
-            <label for="lastName" class="form-label">Last Name</label>
-            <input type="text" id="lastName" name="lastName" class="form-input" required>
-            <div class="error-message" id="error-lastname"></div>
-        </div>
+            <div class="form-group" id="form-group-city">
+                <label for="city" class="form-label">City</label>
+                <input asp-for="Input.City" type="text" id="city" class="form-input" required>
+                <span asp-validation-for="Input.City" class="text-danger"></span>
+            </div>
 
-        <!-- City -->
-        <div class="form-group" id="form-group-city">
-            <label for="city" class="form-label">City</label>
-            <input type="text" id="city" name="city" class="form-input" required>
-            <div class="error-message" id="error-city"></div>
-        </div>
+            <div class="form-group" id="form-group-email">
+                <label for="email" class="form-label">Email</label>
+                <input asp-for="Input.Email" type="email" id="email" class="form-input" required>
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
 
-        <!-- Email -->
-        <div class="form-group" id="form-group-email">
-            <label for="email" class="form-label">Email</label>
-            <input type="email" id="email" name="email" class="form-input" required>
-            <div class="error-message" id="error-email"></div>
-        </div>
+            <div class="form-group" id="form-group-password">
+                <label for="password" class="form-label">Password</label>
+                <input asp-for="Input.Password" type="password" id="password" class="form-input" required>
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
 
-        <!-- Password -->
-        <div class="form-group" id="form-group-password">
-            <label for="password" class="form-label">Password</label>
-            <input type="password" id="password" name="password" class="form-input" required>
-            <div class="error-message" id="error-password"></div>
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="form-group" id="form-group-confirm-password">
-            <label for="confirmPassword" class="form-label">Confirm Password</label>
-            <input type="password" id="confirmPassword" name="confirmPassword" class="form-input" required>
-            <div class="error-message" id="error-confirm-password"></div>
-        </div>
-
-        <!-- Submit Button -->
-        <button type="submit" id="register-submit">Register</button>
-    </form>
+            <button type="submit" id="register-submit">Register</button>
+        </form>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
