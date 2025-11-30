@@ -1,0 +1,374 @@
+﻿@{
+    ViewData["Title"] = "Sign Assistant";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3 fw-bold">Sign Assistant</h2>
+    <p class="text-muted">
+        Глас → жестове: казваш нещо, а ние показваме върху аватара кои части от тялото участват в жеста.
+        Това е визуална симулация на бъдещ механичен преводач за глухи хора.
+    </p>
+
+    <div class="row">
+        <!-- Лява част: аватар + жестова визуализация -->
+        <div class="col-lg-7 mb-4">
+            <div class="card shadow-sm sign-card">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">Жестова визуализация</span>
+                    <span id="currentGestureName" class="badge bg-primary">Няма активен жест</span>
+                </div>
+
+                <div class="card-body sign-visual-wrapper">
+                    <!-- Статичен аватар (торс + глава + ръце) -->
+                    <div class="sign-avatar">
+                        <img src="~/img/SurvXAvatar.png"
+                             alt="Sign Assistant Avatar"
+                             class="img-fluid" />
+                    </div>
+
+                    <!-- 2D overlay за жестове -->
+                    <div id="signOverlay" class="sign-overlay">
+                        <!-- JS ще добавя .gesture елементи според фразата -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Дясна част: аудио контрол + разпознат текст + поддържани фрази -->
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="fw-semibold mb-3">Гласов вход</h5>
+
+                    <div class="d-flex align-items-center mb-3">
+                        <button id="btnToggleListening" type="button" class="btn btn-primary me-3">
+                            <span class="me-1">🎙️</span>
+                            <span id="btnLabel">Start Listening</span>
+                        </button>
+                        <span id="listeningStatus" class="text-muted">Не слуша</span>
+                    </div>
+
+                    <label class="form-label fw-semibold">Разпознат текст</label>
+                    <textarea id="recognizedText"
+                              class="form-control"
+                              rows="3"
+                              readonly
+                              placeholder="Тук ще се появява разпознатата реч или симулираната фраза..."></textarea>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-semibold mb-2">Поддържани демонстрационни фрази</h5>
+                    <p class="text-muted small">
+                        При тези фрази ще видиш конкретни жестове върху аватара. Кликни върху някоя от тях,
+                        ако браузърът няма SpeechRecognition.
+                    </p>
+
+                    <div id="supportedPhrases" class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-secondary">здравей</span>
+                        <span class="badge bg-secondary">как си</span>
+                        <span class="badge bg-secondary">благодаря</span>
+                        <span class="badge bg-secondary">да</span>
+                        <span class="badge bg-secondary">не</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .sign-card {
+            min-height: 420px;
+        }
+
+        .sign-visual-wrapper {
+            position: relative;
+            height: 360px;
+            overflow: hidden;
+        }
+
+        .sign-avatar {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .sign-avatar img {
+                max-height: 100%;
+                object-fit: contain;
+            }
+
+        .sign-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .gesture {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 123, 255, 0.9);
+            background-color: rgba(0, 123, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .gesture-icon {
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .gesture-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-align: center;
+        }
+
+        /* Позиции – нагласи ги според твоя PNG (глава, гърди, ръце) */
+        .gesture-hello {
+            bottom: 15%;
+            right: 20%;
+        }
+        /* ръка / китка */
+        .gesture-thanks {
+            top: 30%;
+            right: 25%;
+        }
+        /* към уста/лице */
+        .gesture-yes {
+            top: 18%;
+            left: 45%;
+        }
+        /* глава */
+        .gesture-no {
+            top: 18%;
+            left: 60%;
+        }
+        /* глава/лице */
+
+        @@keyframes wave {
+            0% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-6px);
+            }
+
+            50% {
+                transform: translateX(6px);
+            }
+
+            75% {
+                transform: translateX(-6px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        .animate-wave {
+            animation: wave 1s infinite;
+        }
+
+        @@keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.7;
+            }
+
+            50% {
+                transform: scale(1.15);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 0.7;
+            }
+        }
+
+        .animate-pulse {
+            animation: pulse 1.2s infinite;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const btn = document.getElementById('btnToggleListening');
+            const btnLabel = document.getElementById('btnLabel');
+            const statusEl = document.getElementById('listeningStatus');
+            const textEl = document.getElementById('recognizedText');
+            const overlay = document.getElementById('signOverlay');
+            const gestureNameEl = document.getElementById('currentGestureName');
+
+            function normalizePhrase(text) {
+                if (!text) return "";
+                const normalized = text.toLowerCase().trim();
+
+                if (normalized.includes("здравей")) return "hello";
+                if (normalized.includes("как си")) return "how_are_you";
+                if (normalized.includes("благодаря")) return "thanks";
+                if (normalized.includes("да")) return "yes";
+                if (normalized.includes("не")) return "no";
+
+                return "unknown";
+            }
+
+            function applyGesture(gestureCode) {
+                overlay.innerHTML = "";
+
+                if (gestureCode === "unknown") {
+                    gestureNameEl.textContent = "Няма жест за тази фраза";
+                    gestureNameEl.className = "badge bg-secondary";
+                    return;
+                }
+
+                gestureNameEl.className = "badge bg-success";
+
+                switch (gestureCode) {
+                    case "hello":
+                        gestureNameEl.textContent = "Жест: Wave / Hello";
+                        overlay.innerHTML = `
+                            <div class="gesture gesture-hello animate-wave">
+                                <div class="gesture-icon">👋</div>
+                                <div class="gesture-label">Wave</div>
+                            </div>`;
+                        break;
+
+                    case "how_are_you":
+                        gestureNameEl.textContent = "Жест: How are you";
+                        overlay.innerHTML = `
+                            <div class="gesture gesture-hello animate-pulse">
+                                <div class="gesture-icon">🤟</div>
+                                <div class="gesture-label">How are you</div>
+                            </div>`;
+                        break;
+
+                    case "thanks":
+                        gestureNameEl.textContent = "Жест: Thanks";
+                        overlay.innerHTML = `
+                            <div class="gesture gesture-thanks animate-pulse">
+                                <div class="gesture-icon">🤲</div>
+                                <div class="gesture-label">Thanks</div>
+                            </div>`;
+                        break;
+
+                    case "yes":
+                        gestureNameEl.textContent = "Жест: Yes";
+                        overlay.innerHTML = `
+                            <div class="gesture gesture-yes animate-pulse">
+                                <div class="gesture-icon">👍</div>
+                                <div class="gesture-label">Yes</div>
+                            </div>`;
+                        break;
+
+                    case "no":
+                        gestureNameEl.textContent = "Жест: No";
+                        overlay.innerHTML = `
+                            <div class="gesture gesture-no animate-wave">
+                                <div class="gesture-icon">✋</div>
+                                <div class="gesture-label">No</div>
+                            </div>`;
+                        break;
+                }
+            }
+
+            // Web Speech API
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+            const hasSpeechRecognition = !!SpeechRecognition;
+            let recognizing = false;
+            let recognition = null;
+
+            if (!hasSpeechRecognition) {
+                if (statusEl) statusEl.textContent = "Браузърът няма SpeechRecognition – използвай симулация.";
+                if (btnLabel) btnLabel.textContent = "Simulate phrase";
+
+                if (btn) {
+                    btn.classList.remove("btn-primary");
+                    btn.classList.add("btn-secondary");
+
+                    btn.addEventListener('click', function () {
+                        const phrase = prompt("Въведи фраза (например: 'здравей', 'как си', 'благодаря', 'да', 'не'):");
+                        if (!phrase) return;
+                        if (textEl) textEl.value = phrase;
+                        const code = normalizePhrase(phrase);
+                        applyGesture(code);
+                    });
+                }
+
+                const phraseBadges = document.querySelectorAll('#supportedPhrases .badge');
+                phraseBadges.forEach(b => {
+                    b.addEventListener('click', function () {
+                        const phraseText = b.textContent || "";
+                        if (textEl) textEl.value = phraseText;
+                        const code = normalizePhrase(phraseText);
+                        applyGesture(code);
+                    });
+                });
+            } else {
+                recognition = new SpeechRecognition();
+                recognition.lang = "bg-BG";
+                recognition.continuous = false;
+                recognition.interimResults = false;
+
+                recognition.onstart = function () {
+                    recognizing = true;
+                    if (btnLabel) btnLabel.textContent = "Stop Listening";
+                    if (statusEl) statusEl.textContent = "Слуша...";
+                };
+
+                recognition.onend = function () {
+                    recognizing = false;
+                    if (btnLabel) btnLabel.textContent = "Start Listening";
+                    if (statusEl) statusEl.textContent = "Не слуша";
+                };
+
+                recognition.onerror = function (event) {
+                    console.error("Speech recognition error:", event.error);
+                    if (statusEl) statusEl.textContent = "Грешка при разпознаване.";
+                };
+
+                recognition.onresult = function (event) {
+                    const transcript = event.results[0][0].transcript;
+                    if (textEl) textEl.value = transcript;
+                    const code = normalizePhrase(transcript);
+                    applyGesture(code);
+                };
+
+                if (btn) {
+                    btn.addEventListener('click', function () {
+                        if (!recognition) return;
+                        if (!recognizing) recognition.start();
+                        else recognition.stop();
+                    });
+                }
+
+                const phraseBadges = document.querySelectorAll('#supportedPhrases .badge');
+                phraseBadges.forEach(b => {
+                    b.addEventListener('click', function () {
+                        const phraseText = b.textContent || "";
+                        if (textEl) textEl.value = phraseText;
+                        const code = normalizePhrase(phraseText);
+                        applyGesture(code);
+                    });
+                });
+            }
+        })();
+    </script>
+}
