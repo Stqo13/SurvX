@@ -1,0 +1,136 @@
+﻿.budget-container {
+    width: 90%;
+    min-height: 600px;
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+}
+
+h1 {
+    font-size: 2rem;
+    color: #3e9c87;
+}
+
+.add-expense-btn {
+    background-color: #3e9c87;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    transition: background 0.3s ease;
+}
+
+    .add-expense-btn:hover {
+        background-color: #36a38c;
+    }
+
+.no-expenses {
+    padding: 40px 0;
+    font-size: 1.2rem;
+    color: #777;
+}
+
+.expense-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.expense-card {
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .expense-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+.expense-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #3e9c87;
+}
+
+.expense-body p {
+    margin: 5px 0;
+    font-size: 0.95rem;
+}
+
+.expense-form-container {
+    width: 90%;
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.form-card {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+    width: 700px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .form-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+.form-title {
+    color: #3e9c87;
+    text-align: center;
+    font-weight: 600;
+}
+
+.form-input {
+    border-radius: 8px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .form-input:focus {
+        border-color: #3e9c87;
+        box-shadow: 0 0 6px rgba(62,156,135,0.3);
+    }
+
+.save-btn {
+    background-color: #3e9c87;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    transition: background 0.3s ease;
+}
+
+    .save-btn:hover {
+        background-color: #36a38c;
+    }
+
+.back-btn {
+    background-color: #ccc;
+    color: #333;
+    border-radius: 8px;
+    transition: background 0.3s ease;
+}
+
+    .back-btn:hover {
+        background-color: #b3b3b3;
+    }
+
+.bill-due-date {
+    transition: all 0.3s ease;
+}
