@@ -4,81 +4,117 @@
     ViewData["Title"] = "Budget Calculator";
 }
 
-<div class="container mt-4">
-    <h2 class="mb-3">Budget Calculator</h2>
+<div id="budgetCalculator" class="budget-container mt-5">
+
+    <h2 id="budgetCalculatorTitle" class="budget-title text-center mb-4">Budget Calculator</h2>
 
     @if (!string.IsNullOrEmpty(Model.ErrorMessage))
     {
-        <div class="alert alert-danger">@Model.ErrorMessage</div>
+        <div id="budgetErrorMessage" class="alert alert-danger budget-alert">@Model.ErrorMessage</div>
     }
 
-    <div class="card mb-4">
-        <div class="card-body">
-            <form asp-action="Index" method="post">
+    <!-- Input Form Card -->
+    <div id="budgetFormCard" class="card budget-form-card mb-5">
+        <div class="card-body budget-form-body">
+            <form id="budgetForm" asp-action="Index" method="post" novalidate>
                 @Html.AntiForgeryToken()
 
-                <div class="row">
-                    <div class="col-md-4 mb-3">
-                        <label asp-for="PlannedIncome" class="form-label"></label>
-                        <input asp-for="PlannedIncome" class="form-control" />
-                        <span asp-validation-for="PlannedIncome" class="text-danger"></span>
+                <div class="row g-4 budget-form-row">
+                    <div class="col-md-4 budget-form-col">
+                        <label asp-for="PlannedIncome" class="form-label budget-label"></label>
+                        <input id="plannedIncomeInput" asp-for="PlannedIncome" class="form-control budget-input" placeholder="Planned Income" />
+                        <span asp-validation-for="PlannedIncome" class="text-danger budget-validation"></span>
                     </div>
 
-                    <div class="col-md-4 mb-3">
-                        <label asp-for="AidIncome" class="form-label"></label>
-                        <input asp-for="AidIncome" class="form-control" />
-                        <span asp-validation-for="AidIncome" class="text-danger"></span>
+                    <div class="col-md-4 budget-form-col">
+                        <label asp-for="AidIncome" class="form-label budget-label"></label>
+                        <input id="aidIncomeInput" asp-for="AidIncome" class="form-control budget-input" placeholder="Aid Income" />
+                        <span asp-validation-for="AidIncome" class="text-danger budget-validation"></span>
                     </div>
 
-                    <div class="col-md-4 mb-3">
-                        <label asp-for="Date" class="form-label"></label>
-                        <input asp-for="Date" type="date" class="form-control" />
-                        <span asp-validation-for="Date" class="text-danger"></span>
+                    <div id="lower-container" class="col-md-4 budget-form-col">
+                        <label asp-for="Date" class="form-label budget-label"></label>
+                        <input id="budgetDateInput" asp-for="Date" type="date" class="form-control budget-input" />
+                        <span asp-validation-for="Date" class="text-danger budget-validation"></span>
                     </div>
                 </div>
 
-                <button class="btn btn-primary">Calculate</button>
+                <div class="text-center mt-4">
+                    <button id="budgetCalculateBtn" type="submit" class="btn btn-primary budget-btn">Calculate</button>
+                </div>
             </form>
         </div>
     </div>
 
+    <!-- Overview Cards -->
     @if (Model.Overview != null)
     {
         var o = Model.Overview;
 
-        <div class="row">
-            <div class="col-md-4 mb-3">
-                <div class="card border-@GetStatusColor(o.Status)">
-                    <div class="card-body">
-                        <h5>Daily Budget</h5>
-                        <p class="fs-3 fw-bold">@o.DailyBudget.ToString("F2") лв</p>
-                        <p>Days left: <strong>@o.DaysLeft</strong></p>
-                        <span class="badge bg-@GetStatusColor(o.Status)">
-                            @o.Status.ToUpper()
-                        </span>
+        <div id="budgetOverviewRow" class="row g-4 budget-overview-row">
+
+            <!-- Daily Budget Card -->
+            <div class="col-md-4 budget-overview-col">
+                <div id="dailyBudgetCard" class="card budget-overview-card border-start border-4 border-@GetStatusColor(o.Status)">
+                    <div class="card-body budget-overview-card-body">
+                        <h5 class="card-title budget-card-title">Daily Budget</h5>
+                        <p id="dailyBudgetValue" class="fs-2 fw-bold budget-value">@o.DailyBudget.ToString("F2") BGN</p>
+                        <p id="daysLeft" class="budget-days-left">Days left: <strong>@o.DaysLeft</strong></p>
+                        <p class="budget-days-left">Estimated Survival Days: <strong>@o.SurvivalDaysEstimate</strong></p>
+                        <span id="budgetStatusBadge" class="badge bg-@GetStatusColor(o.Status) budget-status-badge text-uppercase">@o.Status</span>
+
+                        <div class="overview-progress mt-3">
+                            <div class="progress">
+                                <div class="progress-bar bg-@GetStatusColor(o.Status)" role="progressbar"
+                                     style="width:@(o.DailyBudget / (o.TotalIncome == 0 ? 1 : o.TotalIncome) * 100)%;">
+                                    @((o.DailyBudget / (o.TotalIncome == 0 ? 1 : o.TotalIncome) * 100).ToString("F0"))%
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="col-md-4 mb-3">
-                <div class="card">
-                    <div class="card-body">
-                        <h5>Period Net Available</h5>
-                        <p class="fs-5">@o.PeriodNetAvailable.ToString("F2") лв</p>
-                        <p>Remaining: <strong>@o.RemainingForPeriod.ToString("F2") лв</strong></p>
+            <!-- Net Available Card -->
+            <div class="col-md-4 budget-overview-col">
+                <div id="periodNetCard" class="card budget-overview-card">
+                    <div class="card-body budget-overview-card-body">
+                        <h5 class="card-title budget-card-title">Net Available for Period</h5>
+                        <p id="periodNetValue" class="fs-5 budget-value">@o.PeriodNetAvailable.ToString("F2") BGN</p>
+                        <p id="remainingForPeriod" class="budget-remaining">Remaining: <strong>@o.RemainingForPeriod.ToString("F2") BGN</strong></p>
+
+                        <div class="overview-progress mt-3">
+                            <div class="progress">
+                                <div class="progress-bar bg-success" role="progressbar"
+                                     style="width:@((o.RemainingForPeriod / (o.TotalIncome == 0 ? 1 : o.TotalIncome)) * 100)%;">
+                                    @((o.RemainingForPeriod / (o.TotalIncome == 0 ? 1 : o.TotalIncome) * 100).ToString("F0"))%
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="col-md-4 mb-3">
-                <div class="card">
-                    <div class="card-body">
-                        <h5>Expenses / Bills</h5>
-                        <p>Total spent: <strong>@o.TotalSpent.ToString("F2") лв</strong></p>
-                        <p>Bills in next 7 days: <strong>@o.BillsDueSoon.ToString("F2") лв</strong></p>
+            <!-- Expenses / Bills Card -->
+            <div class="col-md-4 budget-overview-col">
+                <div id="expensesCard" class="card budget-overview-card">
+                    <div class="card-body budget-overview-card-body">
+                        <h5 class="card-title budget-card-title">Expenses / Bills</h5>
+                        <p id="totalSpent" class="budget-value">Total spent: <strong>@o.TotalSpent.ToString("F2") BGN</strong></p>
+                        <p id="billsDueSoon" class="budget-value">Bills due soon: <strong>@o.BillsDueSoon.ToString("F2") BGN</strong></p>
+
+                        <div class="overview-progress mt-3">
+                            <div class="progress">
+                                <div class="progress-bar bg-danger" role="progressbar"
+                                     style="width:@((o.TotalSpent / (o.TotalIncome == 0 ? 1 : o.TotalIncome)) * 100)%;">
+                                    @((o.TotalSpent / (o.TotalIncome == 0 ? 1 : o.TotalIncome) * 100).ToString("F0"))%
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+
         </div>
     }
 </div>

@@ -1,45 +1,49 @@
-﻿@model SurvX.ViewModels.SavingViewModels.SavingsPlanInfoViewModel;
+﻿@model SurvX.ViewModels.SavingViewModels.SavingsPlanInfoViewModel
 @{
     ViewData["Title"] = "AI Savings Plan";
 }
 
-<div class="container mt-4">
-    <h2 class="mb-4 fw-bold">AI Savings Plan (SurvX)</h2>
+<div id="aiSavingsPlanContainer" class="container mt-4">
+
+    <h2 id="aiSavingsPlanTitle" class="ai-title mb-4 fw-bold">AI Savings Plan (SurvX)</h2>
 
     <!-- Error -->
     @if (!string.IsNullOrEmpty(Model.ErrorMessage))
     {
-        <div class="alert alert-danger">
+        <div id="aiSavingsPlanError" class="alert alert-danger ai-alert">
             @Model.ErrorMessage
         </div>
     }
 
     <!-- Form -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-            <form asp-action="Index" method="post">
+    <div id="aiSavingsPlanFormCard" class="card shadow-sm ai-form-card mb-4">
+        <div class="card-body ai-form-card-body">
+            <form id="aiSavingsPlanForm" asp-action="Index" method="post">
 
-                <div class="row">
-                    <div class="col-md-3 mb-3">
-                        <label asp-for="PlannedIncome" class="form-label fw-semibold"></label>
-                        <input asp-for="PlannedIncome" class="form-control" placeholder="Пример: 600.00" />
-                        <span asp-validation-for="PlannedIncome" class="text-danger"></span>
+                <div id="saving-inner-container" class="ai-form">
+                    <div id="helper-container">
+                        <div class="col-md-3 mb-3 ai-form-col">
+                            <label asp-for="PlannedIncome" class="form-label fw-semibold ai-form-label"></label>
+                            <input id="aiPlannedIncomeInput" asp-for="PlannedIncome" class="form-control ai-form-input" placeholder="Example: 600.00" />
+                            <span asp-validation-for="PlannedIncome" class="text-danger ai-form-validation"></span>
+                        </div>
+
+                        <div class="col-md-3 mb-3 ai-form-col">
+                            <label asp-for="AidIncome" class="form-label fw-semibold ai-form-label"></label>
+                            <input id="aiAidIncomeInput" asp-for="AidIncome" class="form-control ai-form-input" placeholder="Example: 120.00" />
+                            <span asp-validation-for="AidIncome" class="text-danger ai-form-validation"></span>
+                        </div>
+
+                        <div id="lower-container" class="col-md-3 mb-3 ai-form-col">
+                            <label asp-for="Date" class="form-label fw-semibold ai-form-label"></label>
+                            <input id="aiDateInput" asp-for="Date" type="date" class="form-control ai-form-input" />
+                            <span asp-validation-for="Date" class="text-danger ai-form-validation"></span>
+                        </div>
                     </div>
+                    
 
-                    <div class="col-md-3 mb-3">
-                        <label asp-for="AidIncome" class="form-label fw-semibold"></label>
-                        <input asp-for="AidIncome" class="form-control" placeholder="Пример: 120.00" />
-                        <span asp-validation-for="AidIncome" class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-3 mb-3">
-                        <label asp-for="Date" class="form-label fw-semibold"></label>
-                        <input asp-for="Date" type="date" class="form-control" />
-                        <span asp-validation-for="Date" class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-3 mb-3 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">
+                    <div class="ai-form">
+                        <button id="aiGeneratePlanBtn" type="submit" class="btn btn-primary ai-form-btn">
                             Generate AI Plan
                         </button>
                     </div>
@@ -48,77 +52,34 @@
         </div>
     </div>
 
-    <!-- Budget Overview -->
-    @if (Model.Budget != null)
-    {
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-light">
-                <h5 class="fw-bold mb-0">Budget Overview</h5>
-            </div>
-            <div class="card-body">
-
-                <div class="row">
-                    <div class="col-md-3">
-                        <div class="p-3 border rounded text-center">
-                            <div class="fw-bold text-secondary">Daily Budget</div>
-                            <div class="fs-4">@Model.Budget.DailyBudget.ToString("F2") лв</div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-3">
-                        <div class="p-3 border rounded text-center">
-                            <div class="fw-bold text-secondary">Days Left</div>
-                            <div class="fs-4">@Model.Budget.DaysLeft</div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-3">
-                        <div class="p-3 border rounded text-center">
-                            <div class="fw-bold text-secondary">Remaining</div>
-                            <div class="fs-4">@Model.Budget.RemainingForPeriod.ToString("F2") лв</div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-3">
-                        <div class="p-3 border rounded text-center">
-                            <div class="fw-bold text-secondary">Bills (7 days)</div>
-                            <div class="fs-4">@Model.Budget.BillsDueSoon.ToString("F2") лв</div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    }
-
     <!-- AI Savings Plan -->
     @if (Model.Plan != null)
     {
-        <div class="card shadow-sm mb-5">
-            <div class="card-header bg-success text-white">
-                <h5 class="fw-bold mb-0">AI Savings Plan</h5>
+        <div id="aiSavingsPlanCard" class="card shadow-sm ai-plan-card mb-5">
+            <div class="card-header text-white ai-plan-card-header">
+                <h5 class="fw-bold mb-0 ai-plan-card-title">AI Savings Plan</h5>
             </div>
 
-            <div class="card-body">
+            <div class="card-body ai-plan-card-body">
 
-                <h5 class="fw-bold">Summary</h5>
-                <p class="text-muted">@Model.Plan.Summary</p>
+                <h5 class="fw-bold ai-section-title">Summary</h5>
+                <p id="aiPlanSummary" class="text-muted ai-section-text">@Model.Plan.Summary</p>
 
                 <hr />
 
-                <h5 class="fw-bold">Goals</h5>
+                <h5 class="fw-bold ai-section-title">Goals</h5>
                 @if (Model.Plan.Goals.Count == 0)
                 {
-                    <p class="text-muted">No goals detected.</p>
+                    <p class="text-muted ai-no-goals">No goals detected.</p>
                 }
                 else
                 {
-                    <div class="row">
+                    <div class="row ai-goals-row">
                         @foreach (var g in Model.Plan.Goals)
                         {
-                            <div class="col-md-6 mb-3">
-                                <div class="border rounded p-3 h-100">
-                                    <h6 class="fw-bold">@g.Name</h6>
+                            <div class="col-md-6 mb-3 ai-goal-col">
+                                <div class="border rounded p-3 h-100 ai-goal-card">
+                                    <h6 class="fw-bold ai-goal-name">@g.Name</h6>
                                     <p class="mb-1"><strong>Reason:</strong> @g.Reason</p>
                                     <p class="mb-1"><strong>Occasion:</strong> @g.Occasion</p>
                                     <p class="mb-1"><strong>Target Amount:</strong> @g.TargetAmount лв</p>
@@ -133,21 +94,21 @@
 
                 <hr />
 
-                <h5 class="fw-bold">Category Adjustments</h5>
+                <h5 class="fw-bold ai-section-title">Category Adjustments</h5>
                 @if (Model.Plan.CategoryAdjustments.Count == 0)
                 {
-                    <p class="text-muted">No adjustments suggested.</p>
+                    <p class="text-muted ai-no-adjustments">No adjustments suggested.</p>
                 }
                 else
                 {
-                    <div class="list-group mb-4">
+                    <div id="aiCategoryAdjustmentsList" class="list-group mb-4 ai-category-adjustments">
                         @foreach (var cat in Model.Plan.CategoryAdjustments)
                         {
-                            <div class="list-group-item">
-                                <h6 class="fw-bold">@cat.Category</h6>
-                                <p><strong>Current:</strong> @cat.CurrentMonthly лв → <strong>Suggested:</strong> @cat.SuggestedMonthly лв</p>
+                            <div class="list-group-item ai-category-item">
+                                <h6 class="fw-bold ai-category-name">@cat.Category</h6>
+                                <p class="ai-category-values"><strong>Current:</strong> @cat.CurrentMonthly лв → <strong>Suggested:</strong> @cat.SuggestedMonthly лв</p>
 
-                                <ul>
+                                <ul class="ai-category-actions">
                                     @foreach (var action in cat.Actions)
                                     {
                                         <li>@action</li>
@@ -160,17 +121,17 @@
 
                 <hr />
 
-                <h5 class="fw-bold">Daily / Weekly Tips</h5>
+                <h5 class="fw-bold ai-section-title">Daily / Weekly Tips</h5>
                 @if (Model.Plan.DailyOrWeeklyTips.Count == 0)
                 {
-                    <p class="text-muted">No tips provided.</p>
+                    <p class="text-muted ai-no-tips">No tips provided.</p>
                 }
                 else
                 {
-                    <ul class="list-group">
+                    <ul id="aiDailyWeeklyTips" class="list-group ai-tips-list">
                         @foreach (var tip in Model.Plan.DailyOrWeeklyTips)
                         {
-                            <li class="list-group-item">@tip</li>
+                            <li class="list-group-item ai-tip-item">@tip</li>
                         }
                     </ul>
                 }

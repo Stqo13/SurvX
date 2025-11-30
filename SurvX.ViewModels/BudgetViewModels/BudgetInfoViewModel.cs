@@ -1,24 +1,26 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 
-namespace SurvX.ViewModels.BudgetViewModels;
-
-public class BudgetInfoViewModel
+namespace SurvX.ViewModels.BudgetViewModels
 {
-    [Required]
-    [Range(0, double.MaxValue, ErrorMessage = "Доходът трябва да е 0 или повече.")]
-    [Display(Name = "Месечен доход (без помощи)")]
-    public decimal PlannedIncome { get; set; }
+    public class BudgetInfoViewModel
+    {
+        [Required]
+        [Range(0, double.MaxValue, ErrorMessage = "Income must be 0 or greater.")]
+        [Display(Name = "Monthly Income (excluding Aid)")]
+        public decimal PlannedIncome { get; set; }
 
-    [Range(0, double.MaxValue, ErrorMessage = "Помощите трябва да са 0 или повече.")]
-    [Display(Name = "Помощи / субсидии за периода")]
-    public decimal AidIncome { get; set; }
+        [Range(0, double.MaxValue, ErrorMessage = "Aid must be 0 or greater.")]
+        [Display(Name = "Aid / Subsidies for the Period")]
+        public decimal AidIncome { get; set; }
 
-    [Required]
-    [DataType(DataType.Date)]
-    [Display(Name = "Дата в периода")]
-    public DateTime Date { get; set; } = DateTime.UtcNow.Date;
+        [Required]
+        [DataType(DataType.Date)]
+        [Display(Name = "Date in the Period")]
+        public DateTime Date { get; set; } = DateTime.UtcNow.Date;
 
-    public BudgetOverviewViewModel? Overview { get; set; }
+        public BudgetOverviewViewModel? Overview { get; set; }
 
-    public string? ErrorMessage { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
 }
