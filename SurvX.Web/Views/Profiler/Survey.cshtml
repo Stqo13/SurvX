@@ -1,0 +1,190 @@
+﻿@model SurvX.Common.DTOs.Survey.UserSurveyDTO
+
+@{
+    ViewData["Title"] = "Профилна анкета";
+}
+
+<div class="container my-4">
+    <h2 class="mb-3">Профилна анкета</h2>
+    <p class="text-muted mb-4">
+        Тази анкета ще помогне на SurvX да разбере по-добре твоята ситуация (финанси, жилище, здраве, сигурност)
+        и да ти препоръча най-полезните модули в приложението.
+    </p>
+
+    <form asp-action="Survey" asp-controller="Profiler" method="post">
+        @Html.AntiForgeryToken()
+
+        <!-- Възраст -->
+        <div class="mb-3">
+            <label asp-for="Age" class="form-label">Възраст</label>
+            <input asp-for="Age" class="form-control" type="number" min="14" max="120" />
+            <span asp-validation-for="Age" class="text-danger"></span>
+        </div>
+
+        <!-- Доходи -->
+        <div class="mb-3">
+            <label asp-for="HasRegularIncome" class="form-label">Имаш ли редовен доход?</label>
+            <select asp-for="HasRegularIncome" class="form-select">
+                <option value="">Избери...</option>
+                <option value="true">Да</option>
+                <option value="false">Не</option>
+            </select>
+            <span asp-validation-for="HasRegularIncome" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ApproxMonthlyIncome" class="form-label">
+                Приблизителен месечен доход (лв.)
+            </label>
+            <input asp-for="ApproxMonthlyIncome" class="form-control" type="number" min="0" step="10" />
+            <span asp-validation-for="ApproxMonthlyIncome" class="text-danger"></span>
+            <small class="text-muted">Ако не си сигурен, въведи ориентировъчна сума.</small>
+        </div>
+
+        <!-- Задължения / сметки -->
+        <div class="mb-3">
+            <label asp-for="HasDebts" class="form-label">Имаш ли кредити или други дългове?</label>
+            <select asp-for="HasDebts" class="form-select">
+                <option value="">Избери...</option>
+                <option value="true">Да</option>
+                <option value="false">Не</option>
+            </select>
+            <span asp-validation-for="HasDebts" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="StrugglesToPayBills" class="form-label">
+                Често ли ти е трудно да платиш основните сметки (ток, вода, наем)?
+            </label>
+            <select asp-for="StrugglesToPayBills" class="form-select">
+                <option value="">Избери...</option>
+                <option value="true">Да</option>
+                <option value="false">Не</option>
+            </select>
+            <span asp-validation-for="StrugglesToPayBills" class="text-danger"></span>
+        </div>
+
+        <!-- Жилище / сигурност -->
+        <div class="mb-3">
+            <label asp-for="HasStableHousing" class="form-label">
+                Имаш ли стабилно място за живеене (сигурно жилище)?
+            </label>
+            <select asp-for="HasStableHousing" class="form-select">
+                <option value="">Избери...</option>
+                <option value="true">Да</option>
+                <option value="false">Не</option>
+            </select>
+            <span asp-validation-for="HasStableHousing" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="FeelsUnsafeInArea" class="form-label">
+                Често ли се чувстваш несигурен/а в района, където живееш или минаваш?
+            </label>
+            <select asp-for="FeelsUnsafeInArea" class="form-select">
+                <option value="">Избери...</option>
+                <option value="true">Да</option>
+                <option value="false">Не</option>
+            </select>
+            <span asp-validation-for="FeelsUnsafeInArea" class="text-danger"></span>
+        </div>
+
+        <!-- Здраве и затруднения -->
+        <div class="mb-3">
+            <label asp-for="HasMobilityIssues" class="form-label">
+                Имаш ли затруднения с придвижването (ползваш бастун, количка или се изморяваш лесно)?
+            </label>
+            <select asp-for="HasMobilityIssues" class="form-select">
+                <option value="">Избери...</option>
+                <option value="true">Да</option>
+                <option value="false">Не</option>
+            </select>
+            <span asp-validation-for="HasMobilityIssues" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="HasVisionIssues" class="form-label">
+                Имаш ли сериозни проблеми със зрението?
+            </label>
+            <select asp-for="HasVisionIssues" class="form-select">
+                <option value="">Избери...</option>
+                <option value="true">Да</option>
+                <option value="false">Не</option>
+            </select>
+            <span asp-validation-for="HasVisionIssues" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="HasHearingIssues" class="form-label">
+                Имаш ли сериозни проблеми със слуха?
+            </label>
+            <select asp-for="HasHearingIssues" class="form-select">
+                <option value="">Избери...</option>
+                <option value="true">Да</option>
+                <option value="false">Не</option>
+            </select>
+            <span asp-validation-for="HasHearingIssues" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="HasCognitiveIssues" class="form-label">
+                Имаш ли затруднения с концентрация, памет или обработка на информация?
+            </label>
+            <select asp-for="HasCognitiveIssues" class="form-select">
+                <option value="">Избери...</option>
+                <option value="true">Да</option>
+                <option value="false">Не</option>
+            </select>
+            <span asp-validation-for="HasCognitiveIssues" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="HasChronicIllness" class="form-label">
+                Имаш ли хронично заболяване, което влияе на ежедневието ти?
+            </label>
+            <select asp-for="HasChronicIllness" class="form-select">
+                <option value="">Избери...</option>
+                <option value="true">Да</option>
+                <option value="false">Не</option>
+            </select>
+            <span asp-validation-for="HasChronicIllness" class="text-danger"></span>
+        </div>
+
+        <!-- Текуща криза -->
+        <div class="mb-3">
+            <label asp-for="CurrentCrisis" class="form-label">
+                В момента в някаква криза ли си? (няма пари, без дом, здравословен проблем, насилие и др.)
+            </label>
+            <textarea asp-for="CurrentCrisis" class="form-control" rows="3"
+                      placeholder="Опиши с 1–3 изречения каква е най-голямата ти спешна трудност в момента."></textarea>
+            <span asp-validation-for="CurrentCrisis" class="text-danger"></span>
+        </div>
+
+        <!-- Основна цел -->
+        <div class="mb-3">
+            <label asp-for="MainGoal" class="form-label">
+                Коя е най-важната ти цел за следващите 3–6 месеца?
+            </label>
+            <textarea asp-for="MainGoal" class="form-control" rows="2"
+                      placeholder="Пример: да не изоставам с наема; да стабилизирам здравето си; да изплатя дълговете..."></textarea>
+            <span asp-validation-for="MainGoal" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="BiggestFear" class="form-label">
+                От какво се страхуваш най-много в момента?
+            </label>
+            <textarea asp-for="BiggestFear" class="form-control" rows="2"
+                      placeholder="Напиши с твои думи."></textarea>
+            <span asp-validation-for="BiggestFear" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Генерирай анализ и препоръки
+        </button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

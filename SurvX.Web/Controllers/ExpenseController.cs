@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using SurvX.Infrastructure.Models;
 using SurvX.Infrastructure.Repository.Interfaces;
@@ -6,6 +7,7 @@ using SurvX.ViewModels.ExpenseViewModels;
 
 namespace SurvX.Web.Controllers;
 
+[Authorize]
 public class ExpenseController(
     IRepository<Expense, int> expenseRepository,
     IRepository<BudgetPeriod, int> budgetRepository,
@@ -15,17 +17,8 @@ public class ExpenseController(
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        Guid userId;
-
-        if (User?.Identity?.IsAuthenticated == true)
-        {
-            var user = await userManager.GetUserAsync(User);
-            userId = user!.Id;
-        }
-        else
-        {
-            return RedirectToAction("Login");
-        }
+        var user = await userManager.GetUserAsync(User);
+        Guid userId = user!.Id;
 
         var all = (await expenseRepository.GetAllAsync())
             .Where(e => e.UserId == userId)
@@ -58,17 +51,8 @@ public class ExpenseController(
 
         try
         {
-            Guid userId;
-
-            if (User?.Identity?.IsAuthenticated == true)
-            {
-                var user = await userManager.GetUserAsync(User);
-                userId = user!.Id;
-            }
-            else
-            {
-                return RedirectToAction("Login");
-            }
+            var user = await userManager.GetUserAsync(User);
+            Guid userId = user!.Id;
 
             var date = model.Date.Date;
 

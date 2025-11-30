@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +10,7 @@ using SurvX.ViewModels.BudgetViewModels;
 
 namespace SurvX.Web.Controllers
 {
+    [Authorize]
     public class BudgetController : Controller
     {
         private readonly UserManager<SurvXUser> _userManager;
@@ -34,9 +36,6 @@ namespace SurvX.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            if (User?.Identity?.IsAuthenticated != true)
-                return RedirectToAction("Login", "Account");
-
             var user = await _userManager.GetUserAsync(User);
             var userId = user!.Id;
             var today = DateTime.UtcNow.Date;
@@ -67,6 +66,8 @@ namespace SurvX.Web.Controllers
                 AidIncome = 0,
                 HasExpensesForPeriod = expensesForMonth.Any(),
                 ExpensesCountForPeriod = expensesForMonth.Count
+                PlannedIncome = 0,
+                AidIncome = 0
             };
 
             return View(model);
@@ -80,9 +81,6 @@ namespace SurvX.Web.Controllers
 
             try
             {
-                if (User?.Identity?.IsAuthenticated != true)
-                    return RedirectToAction("Login", "Account");
-
                 var user = await _userManager.GetUserAsync(User);
                 var userId = user!.Id;
                 var date = model.Date.Date;
