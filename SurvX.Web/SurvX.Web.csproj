@@ -32,4 +32,10 @@
     <ProjectReference Include="..\SurvX.ViewModels\SurvX.ViewModels.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="wwwroot\models\avatar.glb">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>
