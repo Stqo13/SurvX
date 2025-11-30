@@ -1,0 +1,164 @@
+@using Microsoft.AspNetCore.Identity
+@using SurvX.Infrastructure.Models
+@inject UserManager<SurvXUser> userManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SurvX.Web</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link href="lib/animate/animate.min.css" rel="stylesheet">
+    <link href="lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/route.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/survey.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/budget.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/saving.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/expense.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/register.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SurvX.Web.styles.css" asp-append-version="true" />
+    <link href="img/favicon.ico" rel="icon" asp-append-version="true">
+
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light shadow sticky-top p-0">
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="navbar-brand d-flex align-items-center px-4 px-lg-5">
+            <h2 class="m-0 text-primary"><img src="~/img/SurvXLogo-removebg-Cut.png" class="logoNoBck me-2" />ServX</h2>
+        </a>
+        <button type="button" class="navbar-toggler me-4" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarCollapse">
+            <div class="navbar-nav ms-auto p-4 p-lg-0">
+                <a class="nav-item nav-link active" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                <a class="nav-item nav-link active" asp-area="" asp-controller="Profiler" asp-action="Survey">Profiler</a>
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Money Management</a>
+                    <div class="dropdown-menu fade-down m-0">
+                        <a class="dropdown-item" asp-area="" asp-controller="Route" asp-action="Index">
+                            Route
+                        </a>
+                        <a class="dropdown-item" asp-area="" asp-controller="HelpPlaces" asp-action="Nearby">
+                            NGOs And Help
+                        </a>
+                        <a class="dropdown-item" asp-area="" asp-controller="Expense" asp-action="Index">
+                            Expenses
+                        </a>
+                        <a class="dropdown-item" asp-area="" asp-controller="Budget" asp-action="Index">
+                            Budget Overview
+                        </a>
+                        <a class="dropdown-item" asp-area="" asp-controller="Savings" asp-action="Index">
+                            Smart Savings
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
+                    <div class="dropdown-menu fade-down m-0">
+                        <a class="dropdown-item" asp-area="" asp-controller="Route" asp-action="Index">
+                            Route
+                        </a>
+                        
+                        <a class="dropdown-item" asp-area="" asp-controller="Sign" asp-action="Index">
+                            Sign Assistant
+                        </a>
+                    </div>
+                </div>
+            </div>
+            @if (User?.Identity?.IsAuthenticated ?? false)
+            {
+                var applicationUser = await userManager.GetUserAsync(User);
+                string fullName = $"{applicationUser.FirstName} {applicationUser.LastName}";
+
+                <a class="login-btn btn py-4 px-lg-5 d-none d-lg-block" asp-area="Identity" asp-page="/Account/Profile">Hello, @fullName!</a>
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                    <button type="submit" class="log-out btn py-4 px-lg-5 d-none d-lg-block">Log Out</button>
+                </form>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Login" class="login-btn btn py-4 px-lg-5 d-none d-lg-block">Log In</a>
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn-primary btn py-4 px-lg-5 d-none d-lg-block">Register<i class="fa fa-arrow-right ms-3"></i></a>
+            }
+
+        </div>
+    </nav>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+    <footer>
+        <!-- Footer Start -->
+        <div class="container-fluid bg-dark text-light footer pt-5 mt-5 wow fadeIn" data-wow-delay="0.1s">
+            <div class="container py-5">
+                <div id="contacts-container" >
+                        <h4 class="text-white mb-3">Contact</h4>
+                        <p class="mb-2"><i class="fa fa-map-marker-alt me-3"></i>Kazanlak, Bulgaria</p>
+                        <p class="mb-2"><i class="fa fa-envelope me-3   "></i>info@example.com</p>
+                        <div class="d-flex pt-2">
+                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-twitter"></i></a>
+                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-facebook-f"></i></a>
+                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-youtube"></i></a>
+                            <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-linkedin-in"></i></a>
+                        </div>
+                </div>
+            </div>
+            <div class="container">
+                <div class="copyright">
+                    <div class="row">
+                        <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                            &copy; <a class="border-bottom" href="#">SurvX</a>, All Right Reserved.
+
+
+                            Designed By <a class="border-bottom" href="https://htmlcodex.com">HTML Codex</a><br><br>
+                            Distributed By <a class="border-bottom" href="https://themewagon.com">ThemeWagon</a>
+                        </div>
+                        <div class="col-md-6 text-center text-md-end">
+                            <div class="footer-menu">
+                                <a href="">Home</a>
+                                <a href="">Cookies</a>
+                                <a href="">Help</a>
+                                <a href="">FQAs</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Footer End -->
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="../wwwroot/lib/wow/wow.min.js"></script>
+    <script src="../wwwroot/lib/easing/easing.min.js"></script>
+    <script src="../wwwroot/lib/waypoints/waypoints.min.js"></script>
+    <script src="../wwwroot/lib/owlcarousel/owl.carousel.min.js"></script>
+
+    <!-- Template Javascript -->
+    <script src="js/main.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

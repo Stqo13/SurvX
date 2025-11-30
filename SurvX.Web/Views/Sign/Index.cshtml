@@ -1,0 +1,343 @@
+﻿@{
+    ViewData["Title"] = "Sign Assistant";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3 fw-bold">Sign Assistant</h2>
+    <p class="text-muted">
+        Глас → жестове: казваш дума, а ние я показваме като пръстна азбука – буква по буква
+        с реални hand-sign изображения.
+    </p>
+
+    <div class="row">
+        <!-- Лява част: само знаците -->
+        <div class="col-lg-7 mb-4">
+            <div class="card shadow-sm sign-card">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">Finger Spelling визуализация</span>
+                    <span id="currentGestureName" class="badge bg-primary">Няма активна дума</span>
+                </div>
+
+                <div class="card-body sign-visual-wrapper">
+                    <!-- Тук ще се показват само буквите one-by-one -->
+                    <div id="signOverlay" class="sign-overlay"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Дясна част: аудио контрол + текст + примерни думи -->
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="fw-semibold mb-3">Гласов вход</h5>
+
+                    <div class="d-flex align-items-center mb-3">
+                        <button id="btnToggleListening" type="button" class="btn btn-primary me-3">
+                            <span class="me-1">🎙️</span>
+                            <span id="btnLabel">Start Listening</span>
+                        </button>
+                        <span id="listeningStatus" class="text-muted">Не слуша</span>
+                    </div>
+
+                    <label class="form-label fw-semibold">Разпознат текст</label>
+                    <textarea id="recognizedText"
+                              class="form-control"
+                              rows="3"
+                              readonly
+                              placeholder="Тук ще се появяват думите, които казваш..."></textarea>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-semibold mb-2">Примерни думи за демо</h5>
+                    <p class="text-muted small">
+                        Кликни върху някоя дума или я кажи на микрофона и ще видиш буква по буква
+                        като hand-sign изображения.
+                    </p>
+
+                    <div id="supportedPhrases" class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-secondary">здравей</span>
+                        <span class="badge bg-secondary">моля</span>
+                        <span class="badge bg-secondary">благодаря</span>
+                        <span class="badge bg-secondary">помощ</span>
+                        <span class="badge bg-secondary">работа</span>
+                        <span class="badge bg-secondary">училище</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .sign-card {
+            min-height: 420px;
+        }
+
+        .sign-visual-wrapper {
+            position: relative;
+            height: 360px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top, #f9fafb, #e5e7eb);
+        }
+
+        /* The main circle */
+        .sign-overlay {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: 3px solid rgba(37, 99, 235, 0.35);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28), 0 0 0 6px rgba(191, 219, 254, 0.6);
+            padding: 12px;
+        }
+
+        /* The hand image inside the circle */
+        .sign-hand-img {
+            display: block;
+            max-width: 80%;
+            max-height: 80%;
+            object-fit: contain; /* keeps proportions */
+            image-rendering: auto;
+            filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.35));
+        }
+
+        .gesture-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-align: center;
+            color: #374151;
+            margin-top: 4px;
+        }
+
+        @@keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: scale(1.06);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+        }
+
+        .animate-pulse {
+            animation: pulse 1.2s infinite;
+        }
+
+        .sign-hand-img {
+            width: 85%;
+            height: auto;
+            object-fit: contain;
+            border-radius: 50%;
+            background: white;
+            padding: 10px;
+            clip-path: circle(50% at 50% 50%);
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));
+        }
+    </style>
+}
+
+
+@section Scripts {
+    <script>
+        (function () {
+            const btn = document.getElementById('btnToggleListening');
+            const btnLabel = document.getElementById('btnLabel');
+            const statusEl = document.getElementById('listeningStatus');
+            const textEl = document.getElementById('recognizedText');
+            const overlay = document.getElementById('signOverlay');
+            const gestureNameEl = document.getElementById('currentGestureName');
+
+            const LETTER_MAP = {
+                "А": "A", "Б": "B", "В": "V", "Г": "G", "Д": "D",
+                "Е": "E", "Ж": "Z", "З": "Z", "И": "I", "Й": "J",
+                "К": "K", "Л": "L", "М": "M", "Н": "N", "О": "O",
+                "П": "P", "Р": "R", "С": "S", "Т": "T", "У": "U",
+                "Ф": "F", "Х": "H", "Ц": "C", "Ч": "C", "Ш": "W",
+                "Щ": "W", "Ъ": "A", "Ь": "I", "Ю": "U", "Я": "Y"
+            };
+
+            let spellTimers = [];
+
+            function clearSpelling() {
+                spellTimers.forEach(t => clearTimeout(t));
+                spellTimers = [];
+            }
+
+            function showLetter(latin, original, wIndex, lIndex, wordCount) {
+                overlay.classList.add("animate-pulse");
+                overlay.innerHTML = `
+                    <img src="/img/signs/${latin}.png" class="sign-hand-img" />
+                    <div class="gesture-label">
+                        ${original} → ${latin}
+                        <div style="font-size:9px; opacity:.7">
+                            Word ${wIndex+1}/${wordCount}, Letter ${lIndex+1}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 🔥 NEW: Spell whole sentences (ALL words)
+            function startSentenceSpelling(text) {
+                clearSpelling();
+
+                if (!text) return;
+
+                gestureNameEl.className = "badge bg-info";
+                gestureNameEl.textContent = `Spelling sentence`;
+
+                overlay.innerHTML = "<div class='gesture-label'>Preparing...</div>";
+
+                const words = text.trim().split(/\s+/);
+                const totalWords = words.length;
+
+                let globalIndex = 0;
+                const letterDelay = 1200;   // ms between letters
+                const wordPause = 800;      // pause between words
+
+                words.forEach((word, wIdx) => {
+                    const upper = word.toUpperCase();
+                    const origChars = [...upper];
+                    const latinLetters = [];
+
+                    origChars.forEach(ch => {
+                        if (/[A-Z]/.test(ch)) {
+                            latinLetters.push(ch);
+                        } else if (/[А-Я]/.test(ch)) {
+                            const mapped = LETTER_MAP[ch];
+                            if (mapped) latinLetters.push(mapped);
+                        }
+                    });
+
+                    latinLetters.forEach((lat, lIdx) => {
+                        const orig = origChars[lIdx] || lat;
+
+                        const delay = globalIndex * letterDelay;
+                        const t = setTimeout(() => {
+                            showLetter(lat, orig, wIdx, lIdx, totalWords);
+                        }, delay);
+                        spellTimers.push(t);
+
+                        globalIndex++;
+                    });
+
+                    // Pause between words
+                    globalIndex += (wordPause / letterDelay);
+                });
+
+                const cleanup = setTimeout(() => {
+                    overlay.classList.remove("animate-pulse");
+                }, globalIndex * letterDelay + 300);
+
+                spellTimers.push(cleanup);
+            }
+
+            // SPEECH RECOGNITION (unchanged except using sentence spelling)
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const hasSpeechRecognition = !!SpeechRecognition;
+            let recognizing = false;
+            let recognition = null;
+
+            if (!hasSpeechRecognition) {
+                statusEl.textContent = "Browser has no SpeechRecognition — using simulation";
+                btnLabel.textContent = "Simulate phrase";
+                btn.classList.remove("btn-primary");
+                btn.classList.add("btn-secondary");
+
+                btn.addEventListener('click', () => {
+                    const phrase = prompt("Enter a sentence:");
+                    if (!phrase) return;
+                    textEl.value = phrase;
+                    startSentenceSpelling(phrase);
+                });
+
+                document.querySelectorAll('#supportedPhrases .badge').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const phrase = b.textContent;
+                        textEl.value = phrase;
+                        startSentenceSpelling(phrase);
+                    });
+                });
+            } else {
+                recognition = new SpeechRecognition();
+                recognition.lang = "bg-BG";
+                recognition.continuous = true;
+                recognition.interimResults = false;
+
+                let manualStop = false;
+
+                recognition.onstart = () => {
+                    recognizing = true;
+                    btnLabel.textContent = "Stop Listening";
+                    statusEl.textContent = "Слуша...";
+                };
+
+                recognition.onend = () => {
+                    recognizing = false;
+
+                    if (manualStop) {
+                        manualStop = false;
+                        btnLabel.textContent = "Start Listening";
+                        statusEl.textContent = "Не слуша";
+                        return;
+                    }
+
+                    // auto-restart for continuous listening
+                    try {
+                        recognition.start();
+                    } catch {}
+                };
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    textEl.value = transcript;
+
+                    // 🔥 FULL SENTENCE SPELLING
+                    startSentenceSpelling(transcript);
+                };
+
+                recognition.onerror = (event) => {
+                    statusEl.textContent = "Error: " + event.error;
+                };
+
+                btn.addEventListener('click', () => {
+                    if (!recognizing) {
+                        manualStop = false;
+                        recognition.start();
+                    } else {
+                        manualStop = true;
+                        recognition.stop();
+                    }
+                });
+
+                document.querySelectorAll('#supportedPhrases .badge').forEach(b => {
+                    b.addEventListener('click', () => {
+                        const phrase = b.textContent;
+                        textEl.value = phrase;
+                        startSentenceSpelling(phrase);
+                    });
+                });
+            }
+        })();
+    </script>
+}

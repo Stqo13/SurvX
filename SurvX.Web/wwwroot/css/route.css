@@ -1,0 +1,73 @@
+﻿#route-title {
+    display: flex;
+    justify-content: center;
+    color: white;
+    font-weight: 800;
+    background-color: #566196;
+    align-items: center;
+    margin-top: 20px;
+    padding: 20px;
+}
+
+#first-half-page {
+    width: 100%;
+    display: flex
+}
+
+#route-main-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+#btnSearchAddress {
+    background-color: #566196;
+    color: white;
+    font-weight: 800;
+    padding: 10px;
+    margin-bottom: 20px;
+    margin-top: 15px;
+}
+
+.result-title {
+    background-color: #bfc5e3;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    color: #08003f
+}
+
+.apply-address {
+    margin-top: 40px;
+}
+
+.choose-points {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.choose-points-title {
+    margin-top: 10px;
+    font-weight: 800;
+    
+}
+
+#map {
+    margin-top: 20px;
+}
+
+#btnRoute {
+    background-color: #08003f;
+    padding: 20px;
+    font-weight: 800;
+    border-radius: 15px;
+}
+
+.card-title {
+    font-weight: 800;
+}
+
+.card-body {
+    font-size: 25px;
+}

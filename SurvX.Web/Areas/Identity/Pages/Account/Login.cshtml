@@ -1,0 +1,52 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div id="main-login-container">
+    <div id="login-container">
+
+        <h2 id="login-title">Welcome Back</h2>
+
+        <form id="login-form" method="post" novalidate>
+
+            <div asp-validation-summary="ModelOnly" class="error-message" role="alert"></div>
+
+            <div class="form-group">
+                <label asp-for="Input.Email" class="form-label">Email</label>
+                <input asp-for="Input.Email" class="form-input" autocomplete="username" placeholder="name@example.com" />
+                <span asp-validation-for="Input.Email" class="error-message"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Password" class="form-label">Password</label>
+                <input asp-for="Input.Password" class="form-input" autocomplete="current-password" placeholder="••••••••" />
+                <span asp-validation-for="Input.Password" class="error-message"></span>
+            </div>
+
+            <div id="remember-me-container">
+                <label class="remember-label">
+                    <input asp-for="Input.RememberMe" class="remember-checkbox" />
+                    @Html.DisplayNameFor(m => m.Input.RememberMe)
+                </label>
+            </div>
+
+            <button id="login-submit" type="submit">Log In</button>
+
+            <div id="login-links">
+                <div id="login-links-container">
+                    <a asp-page="./ForgotPassword">Forgot your password?</a>
+                    <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a>
+                </div>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
