@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 using SurvX.Core.Interfaces;
 using SurvX.Infrastructure.Models;
@@ -13,17 +14,20 @@ namespace SurvX.Web.Controllers
         private readonly UserManager<SurvXUser> _userManager;
         private readonly IBudgetService _budgetService;
         private readonly IRepository<BudgetPeriod, int> _budgetRepository;
+        private readonly IRepository<Expense, int> _expenseRepository;
         private readonly ILogger<BudgetController> _logger;
 
         public BudgetController(
             UserManager<SurvXUser> userManager,
             IBudgetService budgetService,
             IRepository<BudgetPeriod, int> budgetRepository,
+            IRepository<Expense, int> expenseRepository,
             ILogger<BudgetController> logger)
         {
             _userManager = userManager;
             _budgetService = budgetService;
             _budgetRepository = budgetRepository;
+            _expenseRepository = expenseRepository; 
             _logger = logger;
         }
 
@@ -31,7 +35,7 @@ namespace SurvX.Web.Controllers
         public async Task<IActionResult> Index()
         {
             if (User?.Identity?.IsAuthenticated != true)
-                return RedirectToAction("Login");
+                return RedirectToAction("Login", "Account");
 
             var user = await _userManager.GetUserAsync(User);
             var userId = user!.Id;
@@ -46,11 +50,23 @@ namespace SurvX.Web.Controllers
                 .OrderByDescending(p => p.StartDate)
                 .FirstOrDefault();
 
+            var month = today.Month;
+            var year = today.Year;
+
+            var expensesQuery = _expenseRepository.GetAllAttached();
+            var expensesForMonth = await expensesQuery
+                .Where(e => e.UserId == userId
+                         && e.Date.Month == month
+                         && e.Date.Year == year)
+                .ToListAsync();
+
             var model = new BudgetInfoViewModel
             {
                 Date = today,
                 PlannedIncome = period?.PlannedIncome ?? 0,
-                AidIncome = 0
+                AidIncome = 0,
+                HasExpensesForPeriod = expensesForMonth.Any(),
+                ExpensesCountForPeriod = expensesForMonth.Count
             };
 
             return View(model);
@@ -65,7 +81,7 @@ namespace SurvX.Web.Controllers
             try
             {
                 if (User?.Identity?.IsAuthenticated != true)
-                    return RedirectToAction("Login");
+                    return RedirectToAction("Login", "Account");
 
                 var user = await _userManager.GetUserAsync(User);
                 var userId = user!.Id;
@@ -112,6 +128,16 @@ namespace SurvX.Web.Controllers
                     model.AidIncome);
 
                 model.Overview = overview;
+
+                var expensesQuery = _expenseRepository.GetAllAttached();
+                var expensesForMonth = await expensesQuery
+                    .Where(e => e.UserId == userId
+                             && e.Date.Month == date.Month
+                             && e.Date.Year == date.Year)
+                    .ToListAsync();
+
+                model.HasExpensesForPeriod = expensesForMonth.Any();
+                model.ExpensesCountForPeriod = expensesForMonth.Count;
             }
             catch (Exception ex)
             {

@@ -93,7 +93,7 @@ public class ExpenseController(
                     UserId = userId,
                     StartDate = firstDay,
                     EndDate = lastDay,
-                    PlannedIncome = 0,          
+                    PlannedIncome = 0,
                     PlannedFixedExpenses = 0
                 };
 
@@ -126,4 +126,37 @@ public class ExpenseController(
             return View(model);
         }
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        try
+        {
+            var user = await userManager.GetUserAsync(User);
+            if (user == null) return Unauthorized();
+
+            var query = await expenseRepository.GetAllAsync();
+            var expense = query
+                .FirstOrDefault(e => e.Id == id && e.UserId == user.Id);
+
+            if (expense == null)
+            {
+                TempData["ErrorMessage"] = "Expense not found.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            await expenseRepository.DeleteAsync(id);
+
+            TempData["SuccessMessage"] = "Expense deleted.";
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error deleting expense.");
+            TempData["ErrorMessage"] = "Could not delete expense.";
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
 }
