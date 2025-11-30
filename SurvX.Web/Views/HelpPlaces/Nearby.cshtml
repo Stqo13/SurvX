@@ -1,0 +1,169 @@
+﻿@using SurvX.Infrastructure.Models
+@model IEnumerable<Place>
+
+@{
+    ViewData["Title"] = "Close centers and help services";
+}
+
+<h2 class="mb-3">Close centers and help services</h2>
+
+<p class="text-muted">
+    These are organizations and services close to you – shelters, kitchens, social centers, pharmacies, etc.
+</p>
+
+<div class="mb-3 d-flex flex-wrap gap-2 align-items-center">
+    <button id="btnUseLocation" class="btn btn-primary btn-sm">
+        Use current location
+    </button>
+
+    <div class="d-flex align-items-center gap-2">
+        <label for="radiusSelect" class="form-label mb-0">Радиус:</label>
+        <select id="radiusSelect" class="form-select form-select-sm" style="width: 140px;">
+            <option value="2000">2 km</option>
+            <option value="3000" selected>3 km</option>
+            <option value="5000">5 km</option>
+            <option value="10000">10 km</option>
+            <option value="30000">30 km</option>
+        </select>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-7">
+        <div id="helpPlacesMap" style="width: 100%; height: 450px; border-radius: 8px; border: 1px solid #ccc;"></div>
+    </div>
+
+    <div class="col-md-5">
+        <h5>List of places</h5>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info">
+                There are no help centers close to you. Try with some other locations or bigger radius.
+            </div>
+        }
+        else
+        {
+            <div class="mb-2">
+                <small class="text-muted">
+                    @Model.Count() places found
+                </small>
+            </div>
+
+            <div class="list-group" style="max-height: 430px; overflow-y: auto;">
+                @foreach (var place in Model)
+                {
+                    <div class="list-group-item list-group-item-action mb-1"
+                         data-lat="@place.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                         data-lon="@place.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                         data-name="@place.Name">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>@place.Name</strong><br />
+                                <small class="text-muted">
+                                    Type: @place.Type.ToString() /
+                                    Group: @place.TargetGroup.ToString()
+                                </small>
+                                @if (place.IsFreeService)
+                                {
+                                    <span class="badge bg-success ms-1">Безплатно</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+}
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+
+    <script>
+        (function () {
+            var hasPlaces = @Model.Any().ToString().ToLower(); 
+
+            var initialLat = 42.7339; 
+            var initialLon = 25.4858;
+            var initialZoom = hasPlaces ? 14 : 7;
+
+            @if (Model.Any())
+            {
+                var first = Model.First();
+                @:initialLat = @first.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                @:initialLon = @first.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            var map = L.map('helpPlacesMap').setView([initialLat, initialLon], initialZoom);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(map);
+
+            var bounds = L.latLngBounds([]);
+
+            var items = document.querySelectorAll('.list-group-item[data-lat][data-lon]');
+            items.forEach(function (item) {
+                var lat = parseFloat(item.getAttribute('data-lat'));
+                var lon = parseFloat(item.getAttribute('data-lon'));
+                var name = item.getAttribute('data-name');
+
+                if (isNaN(lat) || isNaN(lon)) return;
+
+                var marker = L.marker([lat, lon]).addTo(map);
+                marker.bindPopup('<strong>' + name + '</strong>');
+
+                item.addEventListener('click', function () {
+                    map.setView([lat, lon], 17);
+                    marker.openPopup();
+                });
+
+                bounds.extend([lat, lon]);
+            });
+
+            if (items.length > 0) {
+                map.fitBounds(bounds, { padding: [20, 20] });
+            }
+
+            var btnUseLocation = document.getElementById('btnUseLocation');
+            if (btnUseLocation) {
+                btnUseLocation.addEventListener('click', function () {
+                    if (!navigator.geolocation) {
+                        alert('Geolocation is not supported by your browsers.');
+                        return;
+                    }
+
+                    navigator.geolocation.getCurrentPosition(function (pos) {
+                        var lat = pos.coords.latitude;
+                        var lon = pos.coords.longitude;
+                        var radiusSelect = document.getElementById('radiusSelect');
+                        var radius = radiusSelect ? parseInt(radiusSelect.value) : 3000;
+
+                        console.log('Using browser location for help places:', lat, lon, 'r=' + radius);
+
+                        var url = '@Url.Action("Nearby", "HelpPlaces")'
+                            + '?lat=' + encodeURIComponent(lat)
+                            + '&lon=' + encodeURIComponent(lon)
+                            + '&radius=' + encodeURIComponent(radius);
+
+                        window.location.href = url;
+                    }, function (err) {
+                        console.error(err);
+                        alert('Error with getting the location.');
+                    }, {
+                        enableHighAccuracy: true,
+                        timeout: 15000,
+                        maximumAge: 0
+                    });
+                });
+            }
+        })();
+    </script>
+}
