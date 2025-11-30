@@ -47,6 +47,22 @@
         <div class="collapse navbar-collapse" id="navbarCollapse">
             <div class="navbar-nav ms-auto p-4 p-lg-0">
                 <a class="nav-item nav-link active" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                <a class="nav-item nav-link active" asp-area="" asp-controller="Profiler" asp-action="Survey">Profiler</a>
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Money Management</a>
+                    <div class="dropdown-menu fade-down m-0">
+                        <a class="dropdown-item" asp-area="" asp-controller="Expense" asp-action="Index">
+                            Expenses
+                        </a>
+                        <a class="dropdown-item" asp-area="" asp-controller="Budget" asp-action="Index">
+                            Budget Overview
+                        </a>
+                        <a class="dropdown-item" asp-area="" asp-controller="Savings" asp-action="Index">
+                            Smart Savings
+                        </a>
+                    </div>
+                </div>
+
                 <div class="nav-item dropdown">
                     <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
                     <div class="dropdown-menu fade-down m-0">
