@@ -7,11 +7,11 @@ namespace SurvX.ViewModels.BudgetViewModels
     {
         [Required]
         [Range(0, double.MaxValue, ErrorMessage = "Income must be 0 or greater.")]
-        [Display(Name = "Monthly Income (excluding Aid)")]
+        [Display(Name = "Monthly Income (without Aid)")]
         public decimal PlannedIncome { get; set; }
 
         [Range(0, double.MaxValue, ErrorMessage = "Aid must be 0 or greater.")]
-        [Display(Name = "Aid / Subsidies for the Period")]
+        [Display(Name = "Aid / Subsidies for Period")]
         public decimal AidIncome { get; set; }
 
         [Required]
@@ -22,5 +22,7 @@ namespace SurvX.ViewModels.BudgetViewModels
         public BudgetOverviewViewModel? Overview { get; set; }
 
         public string? ErrorMessage { get; set; }
+        public bool HasExpensesForPeriod { get; set; }
+        public int ExpensesCountForPeriod { get; set; }
     }
 }
