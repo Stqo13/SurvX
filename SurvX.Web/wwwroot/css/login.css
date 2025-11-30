@@ -67,11 +67,11 @@
 }
 
     .form-input:hover {
-        background: white;
+        background: #a3a2a2;
     }
 
     .form-input:focus {
-        border-color: #d6d0d2;
+        border-color: #8f8d8d;
         background-color: #e8e6e7;
     }
 
