@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace SurvX.Infrastructure.Models.Enums
+﻿namespace SurvX.Infrastructure.Models.Enums
 {
     public enum CrisisType
     {
@@ -13,6 +7,7 @@ namespace SurvX.Infrastructure.Models.Enums
         HealthIssue = 2,
         ThreatOrViolence = 3,
         LostDocuments = 4,
+        NoneOfTheAbove = 5,
         Other = 9
     }
 }

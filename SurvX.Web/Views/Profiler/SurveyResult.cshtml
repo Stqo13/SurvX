@@ -1,0 +1,126 @@
+﻿@model SurvX.Common.DTOs.Survey.UserProfileAnalysisDTO
+
+@{
+    ViewData["Title"] = "Резултат от профилния анализ";
+}
+
+<div class="container my-4">
+    <h2 class="mb-3">Твоят профилен анализ</h2>
+
+    <div class="mb-3">
+        <span class="badge bg-secondary me-2">
+            Профил: @Model.PersonaName
+        </span>
+
+        @* Риск ниво *@
+        @{
+            string riskClass = Model.RiskLevel?.ToLower() switch
+            {
+                "high" => "bg-danger",
+                "medium" => "bg-warning text-dark",
+                "low" => "bg-success",
+                _ => "bg-secondary"
+            };
+            string riskText = Model.RiskLevel?.ToLower() switch
+            {
+                "high" => "Висок риск",
+                "medium" => "Среден риск",
+                "low" => "Нисък риск",
+                _ => "Неизвестен риск"
+            };
+        }
+
+        <span class="badge @riskClass">@riskText</span>
+
+        @* Основен домейн *@
+        @{
+            string domainText = Model.PrimaryNeedDomain?.ToLower() switch
+            {
+                "money" => "Основен фокус: пари и бюджет",
+                "safety" => "Основен фокус: сигурност и безопасност",
+                "health" => "Основен фокус: здраве",
+                "housing" => "Основен фокус: жилище/подслон",
+                _ => "Основен фокус: смесен/неопределен"
+            };
+        }
+
+        <div class="mt-2 text-muted">
+            @domainText
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Кратко описание</h5>
+            <p class="card-text">
+                @Model.PersonaSummary
+            </p>
+        </div>
+    </div>
+
+    <!-- Препоръчани модули -->
+    <div class="mb-4">
+        <h4>Препоръчани модули в SurvX</h4>
+
+        @if (Model.RecommendedModules != null && Model.RecommendedModules.Any())
+        {
+            <div class="row">
+                @foreach (var m in Model.RecommendedModules.OrderBy(x => x.Priority))
+                {
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    @m.DisplayName
+                                </h5>
+                                <h6 class="card-subtitle mb-2 text-muted">
+                                    Ключ: @m.ModuleKey • Приоритет: @m.Priority
+                                </h6>
+                                <p class="card-text">@m.Reason</p>
+
+                                @if (!string.IsNullOrWhiteSpace(m.SuggestedEntryAction))
+                                {
+                                    <p class="card-text">
+                                        <strong>Първа стъпка в приложението:</strong><br />
+                                        @m.SuggestedEntryAction
+                                    </p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">
+                Няма препоръчани модули. Проверете дали AI отговорът е валиден.
+            </p>
+        }
+    </div>
+
+    <!-- Коучинг съвети -->
+    <div class="mb-4">
+        <h4>Кратки съвети за следващите дни</h4>
+
+        @if (Model.CoachingTips != null && Model.CoachingTips.Any())
+        {
+            <ul class="list-group">
+                @foreach (var tip in Model.CoachingTips)
+                {
+                    <li class="list-group-item">
+                        @tip
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="text-muted">Няма генерирани съвети.</p>
+        }
+    </div>
+
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+        Към началото
+    </a>
+</div>

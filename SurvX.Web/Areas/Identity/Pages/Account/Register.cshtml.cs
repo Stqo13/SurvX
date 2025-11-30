@@ -105,7 +105,9 @@ namespace SurvX.Web.Areas.Identity.Pages.Account
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-           
+            /// 
+            public bool WantsProfileSurvey { get; set; } = false;
+
         }
 
 
@@ -154,6 +156,12 @@ namespace SurvX.Web.Areas.Identity.Pages.Account
                     else
                     {
                         await _signInManager.SignInAsync(user, isPersistent: false);
+
+                        if (Input.WantsProfileSurvey)
+                        {
+                            return RedirectToAction("Survey", "Profiler");
+                        }
+
                         return LocalRedirect(returnUrl);
                     }
                 }

@@ -38,6 +38,28 @@
                 <span asp-validation-for="Input.Password" class="text-danger"></span>
             </div>
 
+            <div class="form-group" id="form-group-survey">
+                <label class="form-label">Профилна анкета (по желание)</label>
+
+                <div class="form-check">
+                    <input asp-for="Input.WantsProfileSurvey"
+                           type="checkbox"
+                           id="wantsProfileSurvey"
+                           class="form-check-input" />
+                    <label class="form-check-label" for="wantsProfileSurvey">
+                        Искам да попълня кратка анкета, за да получа по-точни съвети какъв модул на SurvX да ползвам.
+                    </label>
+                </div>
+
+                <p class="small text-muted" style="margin-top: 4px;">
+                    Ако маркираш това, след регистрацията ще те пренасочим към анкета, която анализира
+                    твоето положение (финанси, сигурност, здраве, жилище) и ще ти препоръча
+                    най-полезните функционалности.
+                </p>
+
+                <span asp-validation-for="Input.WantsProfileSurvey" class="text-danger"></span>
+            </div>
+
             <button type="submit" id="register-submit">Register</button>
         </form>
     </div>
