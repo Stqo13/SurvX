@@ -7,13 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="ApplicationConstants\**" />
     <Compile Remove="HelperMethods\**" />
+    <EmbeddedResource Remove="ApplicationConstants\**" />
     <EmbeddedResource Remove="HelperMethods\**" />
+    <None Remove="ApplicationConstants\**" />
     <None Remove="HelperMethods\**" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="ApplicationConstants\" />
   </ItemGroup>
 
   <ItemGroup>
