@@ -1,0 +1,182 @@
+﻿/* Main Container */
+.budget-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Title */
+.budget-title {
+    color: #3e9c87;
+    font-weight: 600;
+    font-size: 2rem;
+}
+
+/* Alerts */
+.budget-alert {
+    font-size: 1rem;
+    width: 100%;
+}
+
+/* Form Card */
+.budget-form-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    padding: 30px;
+    width: 100%;
+    max-width: 1000px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .budget-form-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    }
+
+/* Inputs */
+.budget-input {
+    border-radius: 8px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .budget-input:focus {
+        border-color: #3e9c87;
+        box-shadow: 0 0 6px rgba(62,156,135,0.3);
+    }
+
+/* Labels */
+.budget-label {
+    font-weight: 500;
+}
+
+/* Buttons */
+.budget-btn {
+    background-color: #3e9c87;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background 0.3s ease;
+}
+
+    .budget-btn:hover {
+        background-color: #36a38c;
+    }
+
+/* Overview Cards */
+.budget-overview-row {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.budget-overview-card {
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 25px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    min-height: 220px;
+}
+
+    .budget-overview-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+/* Card Titles */
+.budget-card-title {
+    font-weight: 600;
+    color: #3e9c87;
+    font-size: 1.2rem;
+}
+
+/* Values */
+.budget-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 5px 0;
+}
+
+/* Subtext */
+.budget-days-left,
+.budget-remaining {
+    font-size: 1rem;
+    color: #555;
+}
+
+/* Badges */
+.budget-status-badge {
+    font-size: 0.85rem;
+    padding: 5px 10px;
+    border-radius: 8px;
+    margin-top: 5px;
+}
+
+/* Progress Bars */
+.overview-progress .progress {
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.overview-progress .progress-bar {
+    font-size: 0.75rem;
+    text-align: center;
+    line-height: 10px;
+}
+
+/* Color-coded Border */
+.border-success {
+    border-left: 6px solid #28a745 !important;
+}
+
+.border-warning {
+    border-left: 6px solid #ffc107 !important;
+}
+
+.border-danger {
+    border-left: 6px solid #dc3545 !important;
+}
+
+.border-secondary {
+    border-left: 6px solid #6c757d !important;
+}
+
+/* Responsive */
+@media (max-width: 767px) {
+    .budget-overview-row {
+        flex-direction: column;
+    }
+}
+
+#budgetOverviewRow {
+    width: 1200px;
+    display:flex;
+    gap: 0px;
+}
+
+#lower-container {
+    padding-top: 36px;
+}
+
+#dailyBudgetCard, #periodNetCard, #expensesCard {
+    width: 380px;
+    height: 100%;
+    padding: 20px;
+    font-size: 20px;
+}
+
+#periodNetValue {
+    font-size: 50px;
+}

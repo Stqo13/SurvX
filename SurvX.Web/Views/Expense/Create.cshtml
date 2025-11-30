@@ -2,63 +2,68 @@
 @using SurvX.Infrastructure.Models.Enums
 
 @{
-    ViewData["Title"] = "Добави разход";
+    ViewData["Title"] = "Add Expense";
 }
 
-<div class="container mt-4">
-    <h1 class="mb-3">Добави разход</h1>
+<div class="expense-form-container mt-5">
+    <div class="form-card">
+        <h1 class="form-title mb-4">Add Expense</h1>
 
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success">
-            @TempData["SuccessMessage"]
-        </div>
-    }
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
 
-    <form asp-action="Create" method="post">
-        @Html.AntiForgeryToken()
+        <form asp-action="Create" method="post" novalidate>
+            @Html.AntiForgeryToken()
 
-        <div class="mb-3">
-            <label asp-for="Amount" class="form-label"></label>
-            <input asp-for="Amount" class="form-control" />
-            <span asp-validation-for="Amount" class="text-danger"></span>
-        </div>
+            <div class="mb-3">
+                <label asp-for="Amount" class="form-label"></label>
+                <input asp-for="Amount" class="form-control form-input" placeholder="Enter amount" />
+                <span asp-validation-for="Amount" class="text-danger"></span>
+            </div>
 
-        <div class="mb-3">
-            <label asp-for="Date" class="form-label"></label>
-            <input asp-for="Date" class="form-control" type="date" />
-            <span asp-validation-for="Date" class="text-danger"></span>
-        </div>
+            <div class="mb-3">
+                <label asp-for="Date" class="form-label"></label>
+                <input asp-for="Date" class="form-control form-input" type="date" />
+                <span asp-validation-for="Date" class="text-danger"></span>
+            </div>
 
-        <div class="mb-3">
-            <label asp-for="Category" class="form-label"></label>
-            <select asp-for="Category" class="form-select"
-                    asp-items="Html.GetEnumSelectList<ExpenseCategory>()">
-                <option value="">-- избери категория --</option>
-            </select>
-            <span asp-validation-for="Category" class="text-danger"></span>
-        </div>
+            <div class="mb-3">
+                <label asp-for="Category" class="form-label"></label>
+                <select asp-for="Category" class="form-select form-input"
+                        asp-items="Html.GetEnumSelectList<ExpenseCategory>()">
+                    <option value="">-- select category --</option>
+                </select>
+                <span asp-validation-for="Category" class="text-danger"></span>
+            </div>
 
-        <div class="mb-3">
-            <label asp-for="Description" class="form-label"></label>
-            <input asp-for="Description" class="form-control" />
-            <span asp-validation-for="Description" class="text-danger"></span>
-        </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <input asp-for="Description" class="form-control form-input" placeholder="Optional description" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
 
-        <div class="form-check mb-3">
-            <input asp-for="IsBill" class="form-check-input" id="isBillCheckbox" />
-            <label asp-for="IsBill" class="form-check-label"></label>
-        </div>
+            <div class="form-check form-switch mb-3">
+                <input asp-for="IsBill" class="form-check-input" id="isBillCheckbox" />
+                <label asp-for="IsBill" class="form-check-label"></label>
+            </div>
 
-        <div class="mb-3" id="billDueDateContainer">
-            <label asp-for="BillDueDate" class="form-label"></label>
-            <input asp-for="BillDueDate" class="form-control" type="date" />
-            <span asp-validation-for="BillDueDate" class="text-danger"></span>
-        </div>
+            <div class="mb-3 bill-due-date" id="billDueDateContainer">
+                <label asp-for="BillDueDate" class="form-label"></label>
+                <input asp-for="BillDueDate" class="form-control form-input" type="date" />
+                <span asp-validation-for="BillDueDate" class="text-danger"></span>
+            </div>
 
-        <button type="submit" class="btn btn-primary">Запиши</button>
-        <a asp-action="Index" class="btn btn-secondary ms-2">Назад към списъка</a>
-    </form>
+            <div class="d-flex align-items-center">
+                <button type="submit" class="btn btn-primary save-btn">Save</button>
+                <a asp-action="Index" class="back-btn btn ms-3">Back to List</a>
+            </div>
+        </form>
+    </div>
 </div>
 
 @section Scripts {

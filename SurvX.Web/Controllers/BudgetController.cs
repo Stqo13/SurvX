@@ -10,20 +10,33 @@ using SurvX.ViewModels.BudgetViewModels;
 namespace SurvX.Web.Controllers
 {
     [Authorize]
-    public class BudgetController(
-        UserManager<SurvXUser> userManager,
-        IBudgetService budgetService,
-        IRepository<BudgetPeriod, int> budgetRepository,
-        ILogger<BudgetController> logger) : Controller
+    public class BudgetController : Controller
     {
+        private readonly UserManager<SurvXUser> _userManager;
+        private readonly IBudgetService _budgetService;
+        private readonly IRepository<BudgetPeriod, int> _budgetRepository;
+        private readonly ILogger<BudgetController> _logger;
+
+        public BudgetController(
+            UserManager<SurvXUser> userManager,
+            IBudgetService budgetService,
+            IRepository<BudgetPeriod, int> budgetRepository,
+            ILogger<BudgetController> logger)
+        {
+            _userManager = userManager;
+            _budgetService = budgetService;
+            _budgetRepository = budgetRepository;
+            _logger = logger;
+        }
+
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var user = await userManager.GetUserAsync(User);
+            var user = await _userManager.GetUserAsync(User);
             var userId = user!.Id;
             var today = DateTime.UtcNow.Date;
 
-            var periods = await budgetRepository.GetAllAsync();
+            var periods = await _budgetRepository.GetAllAsync();
 
             var period = periods
                 .Where(p => p.UserId == userId
@@ -46,18 +59,17 @@ namespace SurvX.Web.Controllers
         public async Task<IActionResult> Index(BudgetInfoViewModel model)
         {
             if (!ModelState.IsValid)
-            {
                 return View(model);
-            }
 
             try
             {
-                var user = await userManager.GetUserAsync(User);
+
+                var user = await _userManager.GetUserAsync(User);
                 var userId = user!.Id;
                 var date = model.Date.Date;
 
-                // 1) Намираме или създаваме BudgetPeriod за тази дата
-                var periods = await budgetRepository.GetAllAsync();
+                // 1) Find or create BudgetPeriod for this date
+                var periods = await _budgetRepository.GetAllAsync();
 
                 var period = periods
                     .Where(p => p.UserId == userId
@@ -81,17 +93,17 @@ namespace SurvX.Web.Controllers
                         PlannedVariableBudget = 0
                     };
 
-                    await budgetRepository.AddAsync(period);
+                    await _budgetRepository.AddAsync(period);
                 }
                 else
                 {
-                    // 2) Обновяваме дохода за този период
+                    // 2) Update the income for this period
                     period.PlannedIncome = model.PlannedIncome;
-                    await budgetRepository.UpdateAsync(period);
+                    await _budgetRepository.UpdateAsync(period);
                 }
 
-                // 3) Викаме BudgetService, който вече ще използва правилния PlannedIncome
-                var overview = await budgetService.GetBudgetOverviewAsync(
+                // 3) Call BudgetService to calculate the overview
+                var overview = await _budgetService.GetBudgetOverviewAsync(
                     userId,
                     date,
                     model.AidIncome);
@@ -100,8 +112,8 @@ namespace SurvX.Web.Controllers
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error calculating budget overview.");
-                model.ErrorMessage = "Възникна грешка при изчисляване на бюджета.";
+                _logger.LogError(ex, "Error calculating budget overview.");
+                model.ErrorMessage = "An error occurred while calculating the budget.";
             }
 
             return View(model);

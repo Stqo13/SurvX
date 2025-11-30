@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 using SurvX.Core.Interfaces;
@@ -7,6 +8,7 @@ using SurvX.ViewModels.SavingViewModels;
 
 namespace SurvX.Web.Controllers;
 
+[Authorize]
 public class SavingsController(
     IBudgetService budgetService,
     ISavingsPlanService planService,
@@ -35,16 +37,7 @@ public class SavingsController(
 
         try
         {
-            if (User?.Identity?.IsAuthenticated != true)
-            {
-                return RedirectToAction("Login");   
-            }
-
             var user = await userManager.GetUserAsync(User);
-            if (user == null)
-            {
-                return RedirectToAction("Login");
-            }
 
             Guid userId = user.Id;
             var date = model.Date.Date;

@@ -1,0 +1,251 @@
+﻿/* ===== Main Container ===== */
+#aiSavingsPlanContainer {
+    max-width: 1200px;
+    margin: 0 auto;
+    color: #2c3e50;
+    padding: 20px;
+}
+
+/* ===== Title ===== */
+#aiSavingsPlanTitle {
+    text-align: center;
+    font-size: 2rem;
+    color: #3e9c87;
+    margin-bottom: 20px;
+}
+
+/* ===== Alerts ===== */
+.ai-alert {
+    background-color: #f8d7da;
+    color: #842029;
+    padding: 12px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+/* ===== Form Card ===== */
+#aiSavingsPlanFormCard {
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    padding: 20px;
+    transition: all 0.3s ease;
+}
+
+    #aiSavingsPlanFormCard:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    }
+
+.ai-form-label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.ai-form-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+    .ai-form-input:focus {
+        outline: none;
+        border-color: #3e9c87;
+        box-shadow: 0 0 8px rgba(39, 174, 96, 0.3);
+    }
+
+.ai-form-btn {
+    width: 100%;
+    padding: 12px 0;
+    margin-top: 10px;
+    background-color: #3e9c87;
+    color: #fff;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+    .ai-form-btn:hover {
+        background-color: #3e9c87;
+    }
+
+/* ===== Budget Overview Card ===== */
+#aiBudgetOverviewCard {
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    padding: 20px;
+}
+
+.ai-overview-card-header {
+    background-color: #ecf0f1;
+    padding: 12px 20px;
+    border-bottom: 1px solid #dcdcdc;
+}
+
+.ai-overview-card-title {
+    font-size: 1.2rem;
+    color: #3e9c87;
+}
+
+.ai-overview-card-body {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.ai-overview-col {
+    flex: 1 1 22%;
+}
+
+.ai-overview-box {
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    padding: 15px;
+    text-align: center;
+    transition: all 0.2s ease;
+}
+
+    .ai-overview-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+
+.ai-overview-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #7f8c8d;
+    margin-bottom: 6px;
+}
+
+.ai-overview-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+/* ===== AI Savings Plan Card ===== */
+#aiSavingsPlanCard {
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+.ai-plan-card-header {
+    background-color: #3e9c87;
+    color: #fff;
+    padding: 12px 20px;
+}
+
+.ai-plan-card-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    background-color: #3e9c87;
+    color: white;
+}
+
+.ai-section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #3e9c87;
+    margin-top: 15px;
+    margin-bottom: 8px;
+}
+
+.ai-section-text {
+    font-size: 1rem;
+    color: #7f8c8d;
+}
+
+/* ===== Goals ===== */
+.ai-goal-card {
+    background-color: #fefefe;
+    border-radius: 10px;
+    padding: 15px;
+    transition: all 0.2s ease;
+}
+
+    .ai-goal-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+
+.ai-goal-name {
+    color: #3e9c87;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+/* ===== Category Adjustments ===== */
+.ai-category-item {
+    background-color: #f9f9f9;
+    border-left: 4px solid #3e9c87;
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+}
+
+.ai-category-name {
+    font-weight: 600;
+    color: #3e9c87;
+}
+
+.ai-category-values {
+    font-size: 0.95rem;
+    margin: 5px 0;
+}
+
+.ai-category-actions {
+    padding-left: 20px;
+}
+
+/* ===== Tips ===== */
+.ai-tip-item {
+    background-color: #f9f9f9;
+    padding: 10px 15px;
+    margin-bottom: 5px;
+    border-radius: 8px;
+}
+
+#aiGeneratePlanBtn {
+    width: 200px;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+#saving-inner-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column
+}
+
+#helper-container {
+    width: 100%;
+    display: flex;
+    justify-content: center; 
+    align-items: center;
+    gap: 10px;
+}
+/* ===== Responsive ===== */
+@media (max-width: 992px) {
+    .ai-overview-card-body {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .ai-overview-col {
+        flex: 1 1 100%;
+    }
+
+    .ai-goals-row {
+        flex-direction: column;
+    }
+}

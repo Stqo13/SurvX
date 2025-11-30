@@ -1,46 +1,40 @@
 ﻿@model IEnumerable<SurvX.Infrastructure.Models.Expense>
 
 @{
-    ViewData["Title"] = "Моите разходи";
+    ViewData["Title"] = "My Expenses";
 }
 
-<div class="container mt-4">
-    <h1 class="mb-3">Моите разходи</h1>
+<div class="budget-container mt-4">
+    <h1 class="mb-4">My Expenses</h1>
 
-    <div class="mb-3">
-        <a asp-action="Create" class="btn btn-primary">+ Добави нов разход</a>
+    <div class="mb-4 text-end">
+        <a asp-action="Create" class="btn btn-primary add-expense-btn">+ Add New Expense</a>
     </div>
 
     @if (!Model.Any())
     {
-        <p>Все още няма въведени разходи.</p>
+        <div class="no-expenses">
+            <p>No expenses have been added yet.</p>
+        </div>
     }
     else
     {
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>Дата</th>
-                    <th>Сума</th>
-                    <th>Категория</th>
-                    <th>Описание</th>
-                    <th>Сметка?</th>
-                    <th>Краен срок</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var e in Model)
-                {
-                    <tr>
-                        <td>@e.Date.ToString("dd.MM.yyyy")</td>
-                        <td>@e.Amount.ToString("F2") лв</td>
-                        <td>@e.Category</td>
-                        <td>@e.Description</td>
-                        <td>@(e.IsBill ? "Да" : "Не")</td>
-                        <td>@(e.BillDueDate.HasValue ? e.BillDueDate.Value.ToString("dd.MM.yyyy") : "-")</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <div class="expense-cards">
+            @foreach (var e in Model)
+            {
+                <div class="expense-card">
+                    <div class="expense-header">
+                        <span class="expense-date">@e.Date.ToString("dd.MM.yyyy")</span>
+                        <span class="expense-amount">@e.Amount.ToString("F2") BGN</span>
+                    </div>
+                    <div class="expense-body">
+                        <p><strong>Category:</strong> @e.Category</p>
+                        <p><strong>Description:</strong> @e.Description</p>
+                        <p><strong>Bill:</strong> @(e.IsBill ? "Yes" : "No")</p>
+                        <p><strong>Due Date:</strong> @(e.BillDueDate.HasValue? e.BillDueDate.Value.ToString("dd.MM.yyyy") : "-")</p>
+                    </div>
+                </div>
+            }
+        </div>
     }
 </div>

@@ -31,6 +31,11 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="8.0.15" />
+    <PackageReference Include="Nominatim.API" Version="2.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SurvX.Infrastructure\SurvX.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
